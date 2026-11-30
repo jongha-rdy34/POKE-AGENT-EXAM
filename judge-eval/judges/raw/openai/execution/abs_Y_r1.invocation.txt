@@ -1,0 +1,30 @@
+{
+  "model": "gpt-6.1-sol",
+  "reasoning_effort": "medium",
+  "isolated_directory": "C:\\Users\\82109\\AppData\\Local\\Temp\\blind-judge-s8t099vj",
+  "thread_id": "01a22bb3-cd71-7af3-b469-b361eb9f75e7",
+  "images": [
+    "images/Y/S1_1_desktop.png",
+    "images/Y/S1_1_mobile.png",
+    "images/Y/S2_1_desktop.png",
+    "images/Y/S2_1_mobile.png",
+    "images/Y/S2_2_desktop.png",
+    "images/Y/S2_2_mobile.png",
+    "images/Y/S3_1_desktop.png",
+    "images/Y/S3_1_mobile.png",
+    "images/Y/S3_2_desktop.png",
+    "images/Y/S3_2_mobile.png",
+    "images/Y/S4-unknown_name_1_desktop.png",
+    "images/Y/S4-unknown_name_1_mobile.png",
+    "images/Y/S4-empty_1_desktop.png",
+    "images/Y/S4-empty_1_mobile.png",
+    "images/Y/S4-rule_mismatch_1_desktop.png",
+    "images/Y/S4-rule_mismatch_1_mobile.png",
+    "images/Y/S5_1_desktop.png",
+    "images/Y/S5_1_mobile.png",
+    "images/Y/S5_2_desktop.png",
+    "images/Y/S5_2_mobile.png"
+  ],
+  "fresh_session": true,
+  "inherited_conversation": false
+}
