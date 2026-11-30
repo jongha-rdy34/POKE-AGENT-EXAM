@@ -7,7 +7,8 @@
   from serve import servers
   with servers(log_dir) as urls: ...   # 끝나면 서버를 내린다(지시서: 캡처하는 동안만 띄운다)
 
-가상환경 위치: judge-eval/.env의 VENV_A, VENV_B. 없으면 저장소 옆 ../venvs/A, ../venvs/B.
+.env 위치: judge-eval/.env, 또는 환경변수 JUDGE_EVAL_ENV=<경로>.
+가상환경 위치: .env의 VENV_A, VENV_B. 없으면 저장소 옆 ../venvs/A, ../venvs/B.
 """
 import argparse
 import contextlib
@@ -26,10 +27,15 @@ APP_B_BACKEND = REPO / "Poke-Agent-claude" / "backend"
 PORT_A, PORT_B = 8101, 8102
 
 
+def env_path():
+    """읽을 .env 경로. 환경변수 JUDGE_EVAL_ENV가 있으면 그 파일(예: 워크트리에서 메인 체크아웃의 .env를 복사 없이 읽기)."""
+    return Path(os.environ.get("JUDGE_EVAL_ENV") or EVAL / ".env")
+
+
 def load_env():
-    """judge-eval/.env를 읽는다(외부 패키지 없이). 이미 있는 환경변수가 우선한다."""
+    """judge-eval/.env(또는 JUDGE_EVAL_ENV)를 읽는다(외부 패키지 없이). 이미 있는 환경변수가 우선한다."""
     env = {}
-    p = EVAL / ".env"
+    p = env_path()
     if p.exists():
         for line in p.read_text(encoding="utf-8").splitlines():
             line = line.strip()
@@ -72,9 +78,10 @@ def _wait(url, timeout=60):
 
 
 @contextlib.contextmanager
-def servers(log_dir=None):
+def servers(log_dir=None, llm=True, apps=("A", "B")):
+    """llm=False: 실제 키 대신 쓸 수 없는 자리표시 키를 넘긴다(LLM을 부르지 않는 캡처용 안전장치. 화면의 '키 없음' 안내는 뜨지 않는다)."""
     env = load_env()
-    key = env.get("GEMINI_API_KEY", "")
+    key = env.get("GEMINI_API_KEY", "") if llm else "no-llm-mode-placeholder"
     if not key:
         print("경고: judge-eval/.env에 GEMINI_API_KEY가 없습니다. LLM 단계는 실패합니다.", file=sys.stderr)
     base = env.get("GEMINI_OPENAI_BASE", "https://generativelanguage.googleapis.com/v1beta/openai/")
@@ -84,16 +91,21 @@ def servers(log_dir=None):
     log_dir.mkdir(parents=True, exist_ok=True)
 
     specs = [
-        ("A", APP_A, [venv_python("A", env), "-m", "uvicorn", "server.app:app", "--port", str(PORT_A), "--no-access-log"],
+        ("A", APP_A, ["PY", "-m", "uvicorn", "server.app:app", "--port", str(PORT_A), "--no-access-log"],
          {"INVITE_TOKENS": env.get("A_INVITE_TOKENS", "eval:change-me"), "OPENAI_API_KEY": key,
           "OPENAI_BASE_URL": base, "CHAT_MODEL": model}, f"http://127.0.0.1:{PORT_A}/"),
-        ("B", APP_B_BACKEND, [venv_python("B", env), "-m", "uvicorn", "app.main:app", "--port", str(PORT_B)],
-         {"GMS_API_KEY": key, "GMS_BASE_URL": base, "LLM_MODEL": model, "CACHE_DIR": str(cache_b)},
+        ("B", APP_B_BACKEND, ["PY", "-m", "uvicorn", "app.main:app", "--port", str(PORT_B)],
+         {"GMS_API_KEY": key, "GMS_BASE_URL": base, "LLM_MODEL": model, "CACHE_DIR": str(cache_b),
+          # B의 대화·계획 DB는 앱 폴더 대신 이번 실행 폴더에(실행마다 새 DB. 앱 코드 수정 없이 환경변수만)
+          "DB_PATH": str((log_dir / "B_poke_agent.sqlite3").resolve())},
          f"http://127.0.0.1:{PORT_B}/health"),
     ]
     procs = []
     try:
         for name, cwd, cmd, extra, health in specs:
+            if name not in apps:   # 띄울 앱만(가상환경도 그 앱 것만 찾는다)
+                continue
+            cmd = [venv_python(name, env), *cmd[1:]]
             log = open(log_dir / f"server_{name}.log", "w", encoding="utf-8")
             procs.append((subprocess.Popen(cmd, cwd=cwd, env=_child_env(env, extra), stdout=log, stderr=subprocess.STDOUT), log))
             if not _wait(health):
@@ -121,10 +133,16 @@ def a_opener(urls):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--only", choices=["A", "B"])
     args = ap.parse_args()
-    with servers() as urls:
-        a_opener(urls)
-        print(f"A {urls['A_login'].split('?')[0]}  (접속은 ?t=<비밀값>)\nB {urls['B']}/\n앱 LLM {urls['model']}")
+    apps = (args.only,) if args.only else ("A", "B")
+    with servers(apps=apps) as urls:
+        if "A" in apps:
+            a_opener(urls)
+            print(f"A {urls['A_login'].split('?')[0]}  (접속은 ?t=<비밀값>)")
+        if "B" in apps:
+            print(f"B {urls['B']}/")
+        print(f"앱 LLM {urls['model']}")
         if not args.check:
             try:
                 while True:

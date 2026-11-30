@@ -7,3 +7,4 @@ runs/*/server_*.log
 packets/mapping.secret.json
 judges/raw_mock/
 judges/claude_tasks/
+runs/*/*.sqlite3

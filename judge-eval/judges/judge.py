@@ -55,7 +55,7 @@ PRICES = {"gemini": {"in": None, "out": None, "note": "무료 플랜이면 0. �
 
 def load_env():
     env = {}
-    p = EVAL / ".env"
+    p = Path(os.environ.get("JUDGE_EVAL_ENV") or EVAL / ".env")   # serve.env_path()와 같은 규칙
     if p.exists():
         for line in p.read_text(encoding="utf-8").splitlines():
             if "=" in line and not line.lstrip().startswith("#"):

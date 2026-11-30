@@ -5,6 +5,7 @@
 import csv
 import json
 import random
+import re
 import sys
 import tempfile
 import unittest
@@ -156,6 +157,150 @@ class Anonymize(unittest.TestCase):
         self.assertIn("noqa: F401", text)
         self.assertIn("[service]", text)
         self.assertTrue(hits)
+
+
+# ---------------------------------------------------------------- Phase 2·4: 캡처 단위, 패킷 (키·브라우저 불필요)
+import os  # noqa: E402
+import shutil  # noqa: E402
+import struct  # noqa: E402
+import subprocess  # noqa: E402
+import zlib  # noqa: E402
+
+import build_packets as bp  # noqa: E402
+import capture as cap  # noqa: E402
+
+
+def fake_png(path, w=8, h=8):
+    """Pillow 없이 만드는 작은 PNG(가짜 캡처)."""
+    def chunk(t, d):
+        return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xffffffff)
+    raw = b"".join(b"\x00" + b"\x80\x80\x80" * w for _ in range(h))
+    Path(path).write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0))
+                           + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b""))
+
+
+def fake_captures(root, drop=()):
+    """두 앱의 모든 단위에 데스크톱·모바일 캡처 1장씩 + manifest."""
+    files, results = {}, []
+    for app in ("A", "B"):
+        (root / app).mkdir(parents=True)
+        for unit in cap.UNITS:
+            if (app, unit) in drop:
+                continue
+            for vp in ("desktop", "mobile"):
+                rel = f"{app}/{cap.file_stem(unit)}_{vp}.png"
+                fake_png(root / rel)
+                files[rel] = {"file": rel, "app": app, "unit": unit, "shot": "", "page": 1, "shot_index": 1, "viewport": vp,
+                              "run_id": "t", "sha256": cap.sha256(root / rel), "masked_texts": 1}
+            results.append({"app": app, "unit": unit, "status": "ok"})
+    (root / "manifest.json").write_text(json.dumps({"schema": 1, "runs": [{"run_id": "t", "results": results}], "files": files},
+                                                   ensure_ascii=False), encoding="utf-8")
+
+
+class CaptureUnits(unittest.TestCase):
+    def test_no_llm_mode_keeps_only_screens_without_app_llm(self):
+        self.assertEqual(cap.expand(None, "A", True), ["S1", "S4.empty"])
+        self.assertEqual(cap.expand(None, "B", True), ["S1", "S4.empty"])
+        for app in ("A", "B"):
+            self.assertEqual(sum(cap.EXPECTED_REQ[app][u] for u in cap.expand(None, app, True)), 0)
+
+    def test_scenario_selection_and_dependencies(self):
+        self.assertEqual(cap.expand("S4", "B", False), ["S4.unknown_name", "S4.empty", "S4.rule_mismatch"])
+        self.assertEqual(cap.expand("S4_bad_input", "A", False), cap.expand("S4", "A", False))
+        self.assertEqual(cap.expand("S2,S5", "A", False), ["S2", "S5"])
+        with self.assertRaises(SystemExit):
+            cap.expand("S3", "B", False)      # B S3는 S2 대화에 이어서만
+        with self.assertRaises(SystemExit):
+            cap.expand("S9", "A", False)
+        self.assertEqual(cap.expand("S3", "A", False), ["S3"])   # A S3는 혼자 가능
+
+    def test_expected_requests_match_status_plan(self):
+        # STATUS 2절: A 문장 읽기 4회. B 1일차(S2·S3·S5) 요청 4건, 2일차(S4) 3건
+        self.assertEqual(sum(cap.EXPECTED_REQ["A"].values()), 4)
+        self.assertEqual(sum(cap.EXPECTED_REQ["B"][u] for u in ("S2", "S3", "S5")), 4)
+        self.assertEqual(sum(cap.EXPECTED_REQ["B"][u] for u in cap.expand("S4", "B", False)), 3)
+
+    def test_file_names_have_no_app_name(self):
+        for unit in cap.UNITS:
+            self.assertNotRegex(cap.file_stem(unit, "result", 1), r"[AB]_|Poke|복기")
+        self.assertEqual(cap.file_stem("S4.empty"), "S4-empty")
+        self.assertEqual(cap.file_stem("S2", "result", 1), "S2-result-p2")
+
+
+class Packets(unittest.TestCase):
+    def build(self, drop=(), allow_missing=False, seed=11):
+        tmp = Path(tempfile.mkdtemp())
+        fake_captures(tmp / "captures", drop)
+        out = tmp / "packets"
+        rep = bp.main(["--captures", str(tmp / "captures"), "--out", str(out), "--objective", str(tmp / "none.csv"),
+                       "--seed", str(seed), *(["--allow-missing"] if allow_missing else [])])
+        return tmp, out, rep
+
+    def test_contract_layout_and_mapping(self):
+        tmp, out, rep = self.build()
+        m = json.loads((out / "mapping.secret.json").read_text(encoding="utf-8"))
+        self.assertEqual({m["X"], m["Y"]}, {"A", "B"})
+        self.assertIsInstance(m["seed"], int)
+        for label in ("X", "Y"):
+            text = (out / label / "packet.md").read_text(encoding="utf-8")
+            order = [text.index(h) for h in ("## 서비스 목적", "## 기능 목록", "## 시나리오별 화면", "## 코드 발췌", "## 객관 지표")]
+            self.assertEqual(order, sorted(order))
+            refs = jg.IMG_RX.findall(text)
+            self.assertEqual(len(refs), len(cap.UNITS) * 2)
+            for ref in refs:
+                self.assertTrue((out / label / "images" / ref).exists(), ref)
+                self.assertNotRegex(ref, r"(^|_)[AB](_|\.)|Poke|복기")
+        self.assertEqual(rep["leaks"], [])
+        # 같은 시드 → 같은 배정
+        _, out2, _ = self.build(seed=11)
+        self.assertEqual(json.loads((out2 / "mapping.secret.json").read_text(encoding="utf-8")), m)
+
+    def test_codex_bundle_has_12_prompts_with_images(self):
+        _, out, _ = self.build()
+        with open(out / "codex" / "runs.csv", encoding="utf-8") as f:
+            rows = list(csv.DictReader(f))
+        self.assertEqual(sorted(r["run_id"] for r in rows), sorted(j["run_id"] for j in jg.plan()))
+        pw = next(r for r in rows if r["run_id"] == "pw_XY_r1")
+        body = (out / "codex" / pw["prompt_file"]).read_text(encoding="utf-8")
+        self.assertIn("[이미지: images/X/", body)
+        self.assertIn("[이미지: images/Y/", body)
+        self.assertEqual(int(pw["image_count"]), len(cap.UNITS) * 2 * 2)
+        for r in rows:
+            for rel in re.findall(r"\[이미지: (\S+) ", (out / "codex" / r["prompt_file"]).read_text(encoding="utf-8")):
+                self.assertTrue((out / "codex" / rel).exists(), rel)
+
+    def test_missing_captures_stop_unless_allowed(self):
+        tmp = Path(tempfile.mkdtemp())
+        fake_captures(tmp / "captures", {("B", "S4.empty")})
+        with self.assertRaises(SystemExit):
+            bp.main(["--captures", str(tmp / "captures"), "--out", str(tmp / "packets"), "--objective", str(tmp / "x.csv")])
+        self.assertFalse((tmp / "packets").exists())   # 멈출 때 배정표·패킷 일부를 남기지 않는다
+        _, out, rep = self.build(drop={("B", "S4.empty")}, allow_missing=True)
+        miss = [v["missing_units"] for v in rep["packets"].values()]
+        self.assertIn(["S4.empty"], miss)
+
+    def test_leak_scan_catches_skill_files_and_names(self):
+        tmp = Path(tempfile.mkdtemp())
+        (tmp / "p.md").write_text("설정은 .agents/skills/x 와 skills-lock.json 참고. Poke-Agent 화면", encoding="utf-8")
+        (tmp / ".claude").mkdir()
+        (tmp / ".claude" / "a.png").write_bytes(b"x")
+        found = bp.leak_scan([tmp / "p.md", tmp / ".claude" / "a.png"])
+        texts = " ".join(t for _, t in found)
+        for needle in (".agents/", "skills-lock", "Poke-Agent", "a.png"):
+            self.assertIn(needle, texts)
+
+    def test_judge_mock_reads_built_packets(self):
+        tmp, out, _ = self.build()
+        raw = tmp / "raw"
+        env = {**os.environ, "JUDGE_PACKETS_DIR": str(out), "JUDGE_RAW_DIR": str(raw), "PYTHONIOENCODING": "utf-8",
+               "JUDGE_EVAL_ENV": str(tmp / "no.env")}
+        r = subprocess.run([sys.executable, str(EVAL / "judges" / "judge.py"), "--mock"], env=env, capture_output=True,
+                           text=True, encoding="utf-8")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        recs = [json.loads(line) for f in raw.glob("*.jsonl") for line in f.read_text(encoding="utf-8").splitlines() if line]
+        self.assertEqual(len(recs), 12)
+        self.assertTrue(all(x["status"] == "ok" for x in recs))
+        shutil.rmtree(tmp, ignore_errors=True)
 
 
 if __name__ == "__main__":
