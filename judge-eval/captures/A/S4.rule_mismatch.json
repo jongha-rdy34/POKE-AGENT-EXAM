@@ -1,0 +1,11 @@
+[
+ {
+  "path": "/api/feature/review/extract",
+  "status": 200,
+  "request": {
+   "text": "내 팬텀이 지진으로 상대 리자몽을 공격했어"
+  },
+  "body": "{\"type\":\"review\",\"fields\":{\"my_form_key\":\"gengar\",\"opp_form_key\":\"charizard\",\"move_key\":\"earthquake\",\"actor\":\"opp\"},\"missing\":[\"actual\"],\"ask\":[\"actor\"],\"notes\":[\"기술을 배우는 쪽을 공격한 포켓몬으로 정했어요. 맞는지 확인해 주세요\"],\"labels\":{\"my\":{\"form_key\":\"gengar\",\"name_ko\":\"팬텀\",\"types\":[\"고스트\",\"독\"]},\"opp\":{\"form_key\":\"charizard\",\"name_ko\":\"리자몽\",\"types\":[\"불꽃\",\"비행\"]},\"move\":{\"move_key\":\"earthquake\",\"name_ko\":\"지진\",\"type\":\"땅\",\"category\":\"물리\",\"power\":100,\"priority\":0}},\"extraction_id\":\"f16a0f1b2be1458680e4821595fb2483\"}",
+  "at": "2026-11-30T03:46:29+00:00"
+ }
+]

@@ -1,0 +1,11 @@
+[
+ {
+  "path": "/api/feature/review/extract",
+  "status": 200,
+  "request": {
+   "text": "내 피카츄몽이 상대 포푸니크한테 한 방에 쓰러졌어"
+  },
+  "body": "{\"type\":\"review\",\"fields\":{\"opp_form_key\":\"sneasler\",\"actual\":{\"kind\":\"ko\"},\"actor\":\"opp\"},\"missing\":[\"my_form_key\",\"move_key\"],\"ask\":[],\"notes\":[\"'피카츄몽'을 포켓몬 이름으로 찾지 못했어요\"],\"labels\":{\"opp\":{\"form_key\":\"sneasler\",\"name_ko\":\"포푸니크\",\"types\":[\"격투\",\"독\"]}},\"extraction_id\":\"7d714b695a1a4550b9fdb0bf40099287\"}",
+  "at": "2026-11-30T03:46:15+00:00"
+ }
+]

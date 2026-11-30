@@ -142,105 +142,390 @@
      "secret_removed": false
     }
    ]
+  },
+  {
+   "run_id": "20261130-124445",
+   "started": "2026-11-30T03:44:45+00:00",
+   "git_commit": "69f42eb84831d5ed7aad869307c1ef7e85a59c42",
+   "git_branch": "jongha-rdy34/capture-packets",
+   "git_dirty": false,
+   "app_tree": {
+    "A": "d496e98a1c755ebcea09c61d80c493e4a7c81755",
+    "B": "1f8aebb82ba0f0e81dea4f65bda46ab64a3e3989"
+   },
+   "app_dirty": {
+    "A": false,
+    "B": false
+   },
+   "scenarios_sha256": "f81d3670be0983dc751122066db42737118ad73e94a81e21b6f2cb774d7c1c98",
+   "scenarios_version": 2,
+   "mode": "llm",
+   "app_llm_model": "gemini-3.5-flash",
+   "viewports": {
+    "desktop": {
+     "width": 1440,
+     "height": 900
+    },
+    "mobile": {
+     "width": 390,
+     "height": 844
+    }
+   },
+   "mobile_method": "같은 페이지에서 창 크기만 390×844로 바꿈(모바일 UA·터치 흉내 없음, devicePixelRatio 1)",
+   "screenshot": "보이는 창 크기 그대로(전체 페이지 아님). 장면마다 최대 2장(한 화면 더 내린 장면)",
+   "masking": "캡처 직전 DOM 글자에서 /한 ?턴 ?복기(?: 코치)?|Poke-?Agent(?:-claude)?|POKE_RAG/ → ○○○",
+   "gaps_sec": {
+    "A": 15.0,
+    "B": 60.0
+   },
+   "playwright": "1.65.2",
+   "units": {
+    "A": [
+     "S1",
+     "S2",
+     "S5",
+     "S3",
+     "S4.unknown_name",
+     "S4.empty",
+     "S4.rule_mismatch"
+    ]
+   },
+   "results": [
+    {
+     "app": "A",
+     "unit": "S1",
+     "status": "ok",
+     "sec": 6.0,
+     "app_llm_requests": 0,
+     "notes": {
+      "state_main": {
+       "fonts": [
+        "Pretendard Variable"
+       ],
+       "pretendard_loaded": true,
+       "body_font": "\"Pretendard Variable\", Pretendard, \"Apple SD Gothic Neo\", \"Malgun Gothic\", sans-serif",
+       "broken_images": 0,
+       "images": 0
+      }
+     }
+    },
+    {
+     "app": "A",
+     "unit": "S2",
+     "status": "ok",
+     "sec": 47.5,
+     "app_llm_requests": 1,
+     "notes": {
+      "state_confirm": {
+       "fonts": [
+        "Pretendard Variable"
+       ],
+       "pretendard_loaded": true,
+       "body_font": "\"Pretendard Variable\", Pretendard, \"Apple SD Gothic Neo\", \"Malgun Gothic\", sans-serif",
+       "broken_images": 0,
+       "images": 0
+      },
+      "state_result": {
+       "fonts": [
+        "Pretendard Variable"
+       ],
+       "pretendard_loaded": true,
+       "body_font": "\"Pretendard Variable\", Pretendard, \"Apple SD Gothic Neo\", \"Malgun Gothic\", sans-serif",
+       "broken_images": 0,
+       "images": 0
+      }
+     }
+    },
+    {
+     "app": "A",
+     "unit": "S5",
+     "status": "ok",
+     "sec": 50.9,
+     "app_llm_requests": 0,
+     "notes": {
+      "state_main": {
+       "fonts": [
+        "Pretendard Variable"
+       ],
+       "pretendard_loaded": true,
+       "body_font": "\"Pretendard Variable\", Pretendard, \"Apple SD Gothic Neo\", \"Malgun Gothic\", sans-serif",
+       "broken_images": 0,
+       "images": 0
+      }
+     }
+    },
+    {
+     "app": "A",
+     "unit": "S3",
+     "status": "ok",
+     "sec": 15.1,
+     "app_llm_requests": 1,
+     "notes": {
+      "state_main": {
+       "fonts": [
+        "Pretendard Variable"
+       ],
+       "pretendard_loaded": true,
+       "body_font": "\"Pretendard Variable\", Pretendard, \"Apple SD Gothic Neo\", \"Malgun Gothic\", sans-serif",
+       "broken_images": 0,
+       "images": 0
+      }
+     }
+    },
+    {
+     "app": "A",
+     "unit": "S4.unknown_name",
+     "status": "ok",
+     "sec": 22.5,
+     "app_llm_requests": 1,
+     "notes": {
+      "status_text": "",
+      "go_disabled": true,
+      "state_main": {
+       "fonts": [
+        "Pretendard Variable"
+       ],
+       "pretendard_loaded": true,
+       "body_font": "\"Pretendard Variable\", Pretendard, \"Apple SD Gothic Neo\", \"Malgun Gothic\", sans-serif",
+       "broken_images": 0,
+       "images": 0
+      }
+     }
+    },
+    {
+     "app": "A",
+     "unit": "S4.empty",
+     "status": "ok",
+     "sec": 16.2,
+     "app_llm_requests": 0,
+     "notes": {
+      "status_text": "무슨 일이 있었는지 한 줄 적어 주세요",
+      "state_main": {
+       "fonts": [
+        "Pretendard Variable"
+       ],
+       "pretendard_loaded": true,
+       "body_font": "\"Pretendard Variable\", Pretendard, \"Apple SD Gothic Neo\", \"Malgun Gothic\", sans-serif",
+       "broken_images": 0,
+       "images": 0
+      }
+     }
+    },
+    {
+     "app": "A",
+     "unit": "S4.rule_mismatch",
+     "status": "ok",
+     "sec": 14.3,
+     "app_llm_requests": 1,
+     "notes": {
+      "status_text": "",
+      "go_disabled": true,
+      "state_main": {
+       "fonts": [
+        "Pretendard Variable"
+       ],
+       "pretendard_loaded": true,
+       "body_font": "\"Pretendard Variable\", Pretendard, \"Apple SD Gothic Neo\", \"Malgun Gothic\", sans-serif",
+       "broken_images": 0,
+       "images": 0
+      }
+     }
+    }
+   ],
+   "browser": {
+    "name": "chromium",
+    "version": "159.0.8154.6"
+   },
+   "app_llm_calls": {
+    "A": {
+     "total": 4,
+     "per_unit": {},
+     "screen_requests": {
+      "S2": 1,
+      "S3": 1,
+      "S4.unknown_name": 1,
+      "S4.rule_mismatch": 1
+     },
+     "llm_error": null,
+     "basis": "A: 앱 로그 data/logs/reviews.jsonl의 extract llm_calls 합",
+     "not_counted": "LLM SDK 내부 재시도(두 앱 모두 max_retries=1)는 앱 기록에 남지 않아 세지 못함"
+    }
+   },
+   "failed_requests": {
+    "A": []
+   },
+   "ended": "2026-11-30T03:46:32+00:00",
+   "server_logs": [
+    {
+     "path": "runs/capture-20261130-124445/server_A.log",
+     "sha256": "cd4d797874937646386b395ae60146a061f8d07c84ffcda6ae9132f5fef2d499",
+     "bytes": 202,
+     "secret_removed": false
+    }
+   ]
+  },
+  {
+   "run_id": "20261130-124654",
+   "started": "2026-11-30T03:46:54+00:00",
+   "git_commit": "69f42eb84831d5ed7aad869307c1ef7e85a59c42",
+   "git_branch": "jongha-rdy34/capture-packets",
+   "git_dirty": true,
+   "app_tree": {
+    "A": "d496e98a1c755ebcea09c61d80c493e4a7c81755",
+    "B": "1f8aebb82ba0f0e81dea4f65bda46ab64a3e3989"
+   },
+   "app_dirty": {
+    "A": false,
+    "B": false
+   },
+   "scenarios_sha256": "f81d3670be0983dc751122066db42737118ad73e94a81e21b6f2cb774d7c1c98",
+   "scenarios_version": 2,
+   "mode": "llm",
+   "app_llm_model": "gemini-3.5-flash",
+   "viewports": {
+    "desktop": {
+     "width": 1440,
+     "height": 900
+    },
+    "mobile": {
+     "width": 390,
+     "height": 844
+    }
+   },
+   "mobile_method": "같은 페이지에서 창 크기만 390×844로 바꿈(모바일 UA·터치 흉내 없음, devicePixelRatio 1)",
+   "screenshot": "보이는 창 크기 그대로(전체 페이지 아님). 장면마다 최대 2장(한 화면 더 내린 장면)",
+   "masking": "캡처 직전 DOM 글자에서 /한 ?턴 ?복기(?: 코치)?|Poke-?Agent(?:-claude)?|POKE_RAG/ → ○○○",
+   "gaps_sec": {
+    "A": 15.0,
+    "B": 60.0
+   },
+   "playwright": "1.65.2",
+   "units": {
+    "B": [
+     "S1",
+     "S2",
+     "S5",
+     "S3"
+    ]
+   },
+   "results": [
+    {
+     "app": "B",
+     "unit": "S1",
+     "status": "ok",
+     "sec": 3.8,
+     "app_llm_requests": 0,
+     "notes": {
+      "state_main": {
+       "fonts": [],
+       "pretendard_loaded": false,
+       "body_font": "Pretendard, \"Apple SD Gothic Neo\", \"Malgun Gothic\", system-ui, sans-serif",
+       "broken_images": 0,
+       "images": 0
+      }
+     }
+    },
+    {
+     "app": "B",
+     "unit": "S2",
+     "status": "ok",
+     "sec": 155.0,
+     "app_llm_requests": 2,
+     "notes": {
+      "picked": {
+       "my": 6,
+       "opp": 6
+      },
+      "state_input": {
+       "fonts": [],
+       "pretendard_loaded": false,
+       "body_font": "Pretendard, \"Apple SD Gothic Neo\", \"Malgun Gothic\", system-ui, sans-serif",
+       "broken_images": 0,
+       "images": 12
+      },
+      "mega_ask": true,
+      "status_badge": "완료",
+      "state_result": {
+       "fonts": [],
+       "pretendard_loaded": false,
+       "body_font": "Pretendard, \"Apple SD Gothic Neo\", \"Malgun Gothic\", system-ui, sans-serif",
+       "broken_images": 0,
+       "images": 49
+      }
+     }
+    },
+    {
+     "app": "B",
+     "unit": "S5",
+     "status": "ok",
+     "sec": 185.3,
+     "app_llm_requests": 1,
+     "notes": {
+      "status_badge": "재계획 상한 도달",
+      "state_main": {
+       "fonts": [],
+       "pretendard_loaded": false,
+       "body_font": "Pretendard, \"Apple SD Gothic Neo\", \"Malgun Gothic\", system-ui, sans-serif",
+       "broken_images": 0,
+       "images": 66
+      }
+     }
+    },
+    {
+     "app": "B",
+     "unit": "S3",
+     "status": "ok",
+     "sec": 81.7,
+     "app_llm_requests": 1,
+     "notes": {
+      "status_badge": "완료",
+      "state_main": {
+       "fonts": [],
+       "pretendard_loaded": false,
+       "body_font": "Pretendard, \"Apple SD Gothic Neo\", \"Malgun Gothic\", system-ui, sans-serif",
+       "broken_images": 0,
+       "images": 67
+      }
+     }
+    }
+   ],
+   "browser": {
+    "name": "chromium",
+    "version": "159.0.8154.6"
+   },
+   "app_llm_calls": {
+    "B": {
+     "total": 7,
+     "per_unit": {
+      "S2": 3,
+      "S5": 2,
+      "S3": 2
+     },
+     "screen_requests": {
+      "S2": 2,
+      "S5": 1,
+      "S3": 1
+     },
+     "llm_error": null,
+     "basis": "B: 응답 이벤트로 센 analyze+respond 호출 수",
+     "not_counted": "LLM SDK 내부 재시도(두 앱 모두 max_retries=1)는 앱 기록에 남지 않아 세지 못함"
+    }
+   },
+   "failed_requests": {
+    "B": []
+   },
+   "ended": "2026-11-30T03:51:04+00:00",
+   "server_logs": [
+    {
+     "path": "runs/capture-20261130-124654/server_B.log",
+     "sha256": "b30849b91f27b98374881443f689cd64e92d7b68ebe551963276d07bad69aaa1",
+     "bytes": 4863,
+     "secret_removed": false
+    }
+   ]
   }
  ],
  "files": {
-  "A/S1_desktop.png": {
-   "file": "A/S1_desktop.png",
-   "app": "A",
-   "unit": "S1",
-   "shot": "",
-   "page": 1,
-   "viewport": "desktop",
-   "width": 1440,
-   "height": 900,
-   "run_id": "20261130-123324-nollm",
-   "masked_texts": 1,
-   "shot_index": 1,
-   "captured_at": "2026-11-30T03:34:21+00:00",
-   "sha256": "73a317264513b05ce3742181c4c4e7052a48002beac653ab94e399452e127c82",
-   "bytes": 36952
-  },
-  "A/S1_mobile.png": {
-   "file": "A/S1_mobile.png",
-   "app": "A",
-   "unit": "S1",
-   "shot": "",
-   "page": 1,
-   "viewport": "mobile",
-   "width": 390,
-   "height": 844,
-   "run_id": "20261130-123324-nollm",
-   "masked_texts": 1,
-   "shot_index": 1,
-   "captured_at": "2026-11-30T03:34:21+00:00",
-   "sha256": "d8dc8d7b880b4c05a09a784b8981a7c58fd3242f7c5bfb6c249bc8e1619b1b3f",
-   "bytes": 32551
-  },
-  "A/S4-empty_desktop.png": {
-   "file": "A/S4-empty_desktop.png",
-   "app": "A",
-   "unit": "S4.empty",
-   "shot": "",
-   "page": 1,
-   "viewport": "desktop",
-   "width": 1440,
-   "height": 900,
-   "run_id": "20261130-123324-nollm",
-   "masked_texts": 1,
-   "shot_index": 1,
-   "captured_at": "2026-11-30T03:34:26+00:00",
-   "sha256": "29214781ebc4b03712dbbee95dc59915f44443f2b5c7f3180ac13596c4b5a1ca",
-   "bytes": 43237
-  },
-  "A/S4-empty_mobile.png": {
-   "file": "A/S4-empty_mobile.png",
-   "app": "A",
-   "unit": "S4.empty",
-   "shot": "",
-   "page": 1,
-   "viewport": "mobile",
-   "width": 390,
-   "height": 844,
-   "run_id": "20261130-123324-nollm",
-   "masked_texts": 1,
-   "shot_index": 1,
-   "captured_at": "2026-11-30T03:34:26+00:00",
-   "sha256": "15ed3b4826532fa710e4b123f34cd1ad78403325604b3b2ccc220c59160edc26",
-   "bytes": 38440
-  },
-  "B/S1_desktop.png": {
-   "file": "B/S1_desktop.png",
-   "app": "B",
-   "unit": "S1",
-   "shot": "",
-   "page": 1,
-   "viewport": "desktop",
-   "width": 1440,
-   "height": 900,
-   "run_id": "20261130-123324-nollm",
-   "masked_texts": 1,
-   "shot_index": 1,
-   "captured_at": "2026-11-30T03:34:31+00:00",
-   "sha256": "8f03473c449cf044a351048d7dfd8cf0c8f0a4dd2a733dadaf8f6880c6751607",
-   "bytes": 33981
-  },
-  "B/S1_mobile.png": {
-   "file": "B/S1_mobile.png",
-   "app": "B",
-   "unit": "S1",
-   "shot": "",
-   "page": 1,
-   "viewport": "mobile",
-   "width": 390,
-   "height": 844,
-   "run_id": "20261130-123324-nollm",
-   "masked_texts": 1,
-   "shot_index": 1,
-   "captured_at": "2026-11-30T03:34:31+00:00",
-   "sha256": "9c1c9303c90fa6c39c337c14b76102390b1144c02a42d21f2c516e2d9d29204f",
-   "bytes": 29562
-  },
   "B/S4-empty_desktop.png": {
    "file": "B/S4-empty_desktop.png",
    "app": "B",
@@ -272,6 +557,550 @@
    "captured_at": "2026-11-30T03:34:34+00:00",
    "sha256": "c062cbc2e03a888dd380f470df00c539e644c2c6d6b166a6fe69e5e1c99eceb8",
    "bytes": 32115
+  },
+  "A/S1_desktop.png": {
+   "file": "A/S1_desktop.png",
+   "app": "A",
+   "unit": "S1",
+   "shot": "",
+   "page": 1,
+   "viewport": "desktop",
+   "width": 1440,
+   "height": 900,
+   "run_id": "20261130-124445",
+   "masked_texts": 1,
+   "shot_index": 1,
+   "captured_at": "2026-11-30T03:45:04+00:00",
+   "sha256": "73a317264513b05ce3742181c4c4e7052a48002beac653ab94e399452e127c82",
+   "bytes": 36952
+  },
+  "A/S1_mobile.png": {
+   "file": "A/S1_mobile.png",
+   "app": "A",
+   "unit": "S1",
+   "shot": "",
+   "page": 1,
+   "viewport": "mobile",
+   "width": 390,
+   "height": 844,
+   "run_id": "20261130-124445",
+   "masked_texts": 1,
+   "shot_index": 1,
+   "captured_at": "2026-11-30T03:45:04+00:00",
+   "sha256": "d8dc8d7b880b4c05a09a784b8981a7c58fd3242f7c5bfb6c249bc8e1619b1b3f",
+   "bytes": 32551
+  },
+  "A/S2-confirm_desktop.png": {
+   "file": "A/S2-confirm_desktop.png",
+   "app": "A",
+   "unit": "S2",
+   "shot": "confirm",
+   "page": 1,
+   "viewport": "desktop",
+   "width": 1440,
+   "height": 900,
+   "run_id": "20261130-124445",
+   "masked_texts": 0,
+   "shot_index": 1,
+   "captured_at": "2026-11-30T03:45:43+00:00",
+   "sha256": "f9f2690d390a869a0a0137de353d9c90b71eb2c3aeb6849ae2a0230541df113e",
+   "bytes": 58827
+  },
+  "A/S2-confirm_mobile.png": {
+   "file": "A/S2-confirm_mobile.png",
+   "app": "A",
+   "unit": "S2",
+   "shot": "confirm",
+   "page": 1,
+   "viewport": "mobile",
+   "width": 390,
+   "height": 844,
+   "run_id": "20261130-124445",
+   "masked_texts": 0,
+   "shot_index": 1,
+   "captured_at": "2026-11-30T03:45:43+00:00",
+   "sha256": "3f1b04b28bbc1725a22d4923cdae9e623a40f4bfc816c0980a4fc1f94001410e",
+   "bytes": 52444
+  },
+  "A/S2-result_desktop.png": {
+   "file": "A/S2-result_desktop.png",
+   "app": "A",
+   "unit": "S2",
+   "shot": "result",
+   "page": 1,
+   "viewport": "desktop",
+   "width": 1440,
+   "height": 900,
+   "run_id": "20261130-124445",
+   "masked_texts": 0,
+   "shot_index": 2,
+   "captured_at": "2026-11-30T03:45:50+00:00",
+   "sha256": "0a62fb3aa535f24b8aaf534628be1dae662e992ebb4143ddefac358ab0193869",
+   "bytes": 91471
+  },
+  "A/S2-result_mobile.png": {
+   "file": "A/S2-result_mobile.png",
+   "app": "A",
+   "unit": "S2",
+   "shot": "result",
+   "page": 1,
+   "viewport": "mobile",
+   "width": 390,
+   "height": 844,
+   "run_id": "20261130-124445",
+   "masked_texts": 0,
+   "shot_index": 2,
+   "captured_at": "2026-11-30T03:45:50+00:00",
+   "sha256": "17b913faa173161f280edef97332a7e4c3a14d9c5f1caa94fb734dc2f43c362a",
+   "bytes": 62842
+  },
+  "A/S5_desktop.png": {
+   "file": "A/S5_desktop.png",
+   "app": "A",
+   "unit": "S5",
+   "shot": "",
+   "page": 1,
+   "viewport": "desktop",
+   "width": 1440,
+   "height": 900,
+   "run_id": "20261130-124445",
+   "masked_texts": 0,
+   "shot_index": 1,
+   "captured_at": "2026-11-30T03:45:55+00:00",
+   "sha256": "e796f20cf3b7ffcfd7106dd34f0dafb0603e8234076d3259e26e5901ad5895f4",
+   "bytes": 89609
+  },
+  "A/S5-p2_desktop.png": {
+   "file": "A/S5-p2_desktop.png",
+   "app": "A",
+   "unit": "S5",
+   "shot": "",
+   "page": 2,
+   "viewport": "desktop",
+   "width": 1440,
+   "height": 900,
+   "run_id": "20261130-124445",
+   "masked_texts": 0,
+   "shot_index": 1,
+   "captured_at": "2026-11-30T03:45:55+00:00",
+   "sha256": "b781fc972d539ba90fb94317ba5953e05ac01035b3c667d7306c35186d80ddbe",
+   "bytes": 68991
+  },
+  "A/S5_mobile.png": {
+   "file": "A/S5_mobile.png",
+   "app": "A",
+   "unit": "S5",
+   "shot": "",
+   "page": 1,
+   "viewport": "mobile",
+   "width": 390,
+   "height": 844,
+   "run_id": "20261130-124445",
+   "masked_texts": 0,
+   "shot_index": 1,
+   "captured_at": "2026-11-30T03:45:55+00:00",
+   "sha256": "fbb06fc5c312b4b26f895e583bee42cfd3b6d628a474a709022c604b5aaa0096",
+   "bytes": 62698
+  },
+  "A/S5-p2_mobile.png": {
+   "file": "A/S5-p2_mobile.png",
+   "app": "A",
+   "unit": "S5",
+   "shot": "",
+   "page": 2,
+   "viewport": "mobile",
+   "width": 390,
+   "height": 844,
+   "run_id": "20261130-124445",
+   "masked_texts": 0,
+   "shot_index": 1,
+   "captured_at": "2026-11-30T03:45:55+00:00",
+   "sha256": "13ae5fdce3a98c56bab6c9460de93ef62259e99ad44f289b45f6e9b5242f76a3",
+   "bytes": 49665
+  },
+  "A/S3_desktop.png": {
+   "file": "A/S3_desktop.png",
+   "app": "A",
+   "unit": "S3",
+   "shot": "",
+   "page": 1,
+   "viewport": "desktop",
+   "width": 1440,
+   "height": 900,
+   "run_id": "20261130-124445",
+   "masked_texts": 1,
+   "shot_index": 1,
+   "captured_at": "2026-11-30T03:46:05+00:00",
+   "sha256": "6c9ce4493e88e410f9ddc02e79030b6e159f90e69a8c128be80ea38f6c3ef9e6",
+   "bytes": 106451
+  },
+  "A/S3-p2_desktop.png": {
+   "file": "A/S3-p2_desktop.png",
+   "app": "A",
+   "unit": "S3",
+   "shot": "",
+   "page": 2,
+   "viewport": "desktop",
+   "width": 1440,
+   "height": 900,
+   "run_id": "20261130-124445",
+   "masked_texts": 1,
+   "shot_index": 1,
+   "captured_at": "2026-11-30T03:46:05+00:00",
+   "sha256": "ed477d85ecc1cefae365be3dce52c16df02933c5efd6f378342c9961dd3a81e9",
+   "bytes": 90489
+  },
+  "A/S3_mobile.png": {
+   "file": "A/S3_mobile.png",
+   "app": "A",
+   "unit": "S3",
+   "shot": "",
+   "page": 1,
+   "viewport": "mobile",
+   "width": 390,
+   "height": 844,
+   "run_id": "20261130-124445",
+   "masked_texts": 1,
+   "shot_index": 1,
+   "captured_at": "2026-11-30T03:46:05+00:00",
+   "sha256": "b99a215fb2a37100fb84c8321828d59e0e39b1b57bbc59404b8abceebf5b9667",
+   "bytes": 61807
+  },
+  "A/S3-p2_mobile.png": {
+   "file": "A/S3-p2_mobile.png",
+   "app": "A",
+   "unit": "S3",
+   "shot": "",
+   "page": 2,
+   "viewport": "mobile",
+   "width": 390,
+   "height": 844,
+   "run_id": "20261130-124445",
+   "masked_texts": 1,
+   "shot_index": 1,
+   "captured_at": "2026-11-30T03:46:05+00:00",
+   "sha256": "a1909e52f0a2c9f01fbaa5d48cd773abfe1a1063e557186fd1b1396b9c4cf861",
+   "bytes": 63132
+  },
+  "A/S4-unknown_name_desktop.png": {
+   "file": "A/S4-unknown_name_desktop.png",
+   "app": "A",
+   "unit": "S4.unknown_name",
+   "shot": "",
+   "page": 1,
+   "viewport": "desktop",
+   "width": 1440,
+   "height": 900,
+   "run_id": "20261130-124445",
+   "masked_texts": 1,
+   "shot_index": 1,
+   "captured_at": "2026-11-30T03:46:18+00:00",
+   "sha256": "1f35eb864f9787cfa9a271390395b6911eb773d17db9a45e4df846d719ff7fd5",
+   "bytes": 63269
+  },
+  "A/S4-unknown_name_mobile.png": {
+   "file": "A/S4-unknown_name_mobile.png",
+   "app": "A",
+   "unit": "S4.unknown_name",
+   "shot": "",
+   "page": 1,
+   "viewport": "mobile",
+   "width": 390,
+   "height": 844,
+   "run_id": "20261130-124445",
+   "masked_texts": 1,
+   "shot_index": 1,
+   "captured_at": "2026-11-30T03:46:18+00:00",
+   "sha256": "92036eb58253c1a68136c2f3ccb9afe6a56d2f2bdeef15ceb13c385deef6e9ca",
+   "bytes": 55753
+  },
+  "A/S4-empty_desktop.png": {
+   "file": "A/S4-empty_desktop.png",
+   "app": "A",
+   "unit": "S4.empty",
+   "shot": "",
+   "page": 1,
+   "viewport": "desktop",
+   "width": 1440,
+   "height": 900,
+   "run_id": "20261130-124445",
+   "masked_texts": 1,
+   "shot_index": 1,
+   "captured_at": "2026-11-30T03:46:21+00:00",
+   "sha256": "29214781ebc4b03712dbbee95dc59915f44443f2b5c7f3180ac13596c4b5a1ca",
+   "bytes": 43237
+  },
+  "A/S4-empty_mobile.png": {
+   "file": "A/S4-empty_mobile.png",
+   "app": "A",
+   "unit": "S4.empty",
+   "shot": "",
+   "page": 1,
+   "viewport": "mobile",
+   "width": 390,
+   "height": 844,
+   "run_id": "20261130-124445",
+   "masked_texts": 1,
+   "shot_index": 1,
+   "captured_at": "2026-11-30T03:46:21+00:00",
+   "sha256": "15ed3b4826532fa710e4b123f34cd1ad78403325604b3b2ccc220c59160edc26",
+   "bytes": 38440
+  },
+  "A/S4-rule_mismatch_desktop.png": {
+   "file": "A/S4-rule_mismatch_desktop.png",
+   "app": "A",
+   "unit": "S4.rule_mismatch",
+   "shot": "",
+   "page": 1,
+   "viewport": "desktop",
+   "width": 1440,
+   "height": 900,
+   "run_id": "20261130-124445",
+   "masked_texts": 1,
+   "shot_index": 1,
+   "captured_at": "2026-11-30T03:46:32+00:00",
+   "sha256": "a2b258719f051917e430cc9aec50c12584239ea6c6bf751c69810dcbbaf26ba1",
+   "bytes": 64154
+  },
+  "A/S4-rule_mismatch_mobile.png": {
+   "file": "A/S4-rule_mismatch_mobile.png",
+   "app": "A",
+   "unit": "S4.rule_mismatch",
+   "shot": "",
+   "page": 1,
+   "viewport": "mobile",
+   "width": 390,
+   "height": 844,
+   "run_id": "20261130-124445",
+   "masked_texts": 1,
+   "shot_index": 1,
+   "captured_at": "2026-11-30T03:46:32+00:00",
+   "sha256": "57390e70f9d6320ff72cac1626d41ca3dee2f9247bcfc87e48c6697d4a15cd4f",
+   "bytes": 56882
+  },
+  "B/S1_desktop.png": {
+   "file": "B/S1_desktop.png",
+   "app": "B",
+   "unit": "S1",
+   "shot": "",
+   "page": 1,
+   "viewport": "desktop",
+   "width": 1440,
+   "height": 900,
+   "run_id": "20261130-124654",
+   "masked_texts": 1,
+   "shot_index": 1,
+   "captured_at": "2026-11-30T03:47:09+00:00",
+   "sha256": "8f03473c449cf044a351048d7dfd8cf0c8f0a4dd2a733dadaf8f6880c6751607",
+   "bytes": 33981
+  },
+  "B/S1_mobile.png": {
+   "file": "B/S1_mobile.png",
+   "app": "B",
+   "unit": "S1",
+   "shot": "",
+   "page": 1,
+   "viewport": "mobile",
+   "width": 390,
+   "height": 844,
+   "run_id": "20261130-124654",
+   "masked_texts": 1,
+   "shot_index": 1,
+   "captured_at": "2026-11-30T03:47:09+00:00",
+   "sha256": "9c1c9303c90fa6c39c337c14b76102390b1144c02a42d21f2c516e2d9d29204f",
+   "bytes": 29562
+  },
+  "B/S2-input_desktop.png": {
+   "file": "B/S2-input_desktop.png",
+   "app": "B",
+   "unit": "S2",
+   "shot": "input",
+   "page": 1,
+   "viewport": "desktop",
+   "width": 1440,
+   "height": 900,
+   "run_id": "20261130-124654",
+   "masked_texts": 0,
+   "shot_index": 1,
+   "captured_at": "2026-11-30T03:47:22+00:00",
+   "sha256": "4f42c7b24ed0cdd3301232aaf920cc2b1b493ecccd2ee0d355efd11e4292d4ba",
+   "bytes": 62917
+  },
+  "B/S2-input_mobile.png": {
+   "file": "B/S2-input_mobile.png",
+   "app": "B",
+   "unit": "S2",
+   "shot": "input",
+   "page": 1,
+   "viewport": "mobile",
+   "width": 390,
+   "height": 844,
+   "run_id": "20261130-124654",
+   "masked_texts": 0,
+   "shot_index": 1,
+   "captured_at": "2026-11-30T03:47:22+00:00",
+   "sha256": "cdce321d0f60c5473035e10e076951b84919f3e728de3b58d22f26464fcc7822",
+   "bytes": 50204
+  },
+  "B/S2-result_desktop.png": {
+   "file": "B/S2-result_desktop.png",
+   "app": "B",
+   "unit": "S2",
+   "shot": "result",
+   "page": 1,
+   "viewport": "desktop",
+   "width": 1440,
+   "height": 900,
+   "run_id": "20261130-124654",
+   "masked_texts": 0,
+   "shot_index": 2,
+   "captured_at": "2026-11-30T03:49:42+00:00",
+   "sha256": "377f5316ccf748819677835a93273979bbede0f2fbf4460a4d49fd47cb2372fb",
+   "bytes": 117706
+  },
+  "B/S2-result_mobile.png": {
+   "file": "B/S2-result_mobile.png",
+   "app": "B",
+   "unit": "S2",
+   "shot": "result",
+   "page": 1,
+   "viewport": "mobile",
+   "width": 390,
+   "height": 844,
+   "run_id": "20261130-124654",
+   "masked_texts": 0,
+   "shot_index": 2,
+   "captured_at": "2026-11-30T03:49:42+00:00",
+   "sha256": "80cd2e663a2060bd664330c40bbaf8a1cc3b80a38455614b6c695c52bb1e7b42",
+   "bytes": 50214
+  },
+  "B/S5_desktop.png": {
+   "file": "B/S5_desktop.png",
+   "app": "B",
+   "unit": "S5",
+   "shot": "",
+   "page": 1,
+   "viewport": "desktop",
+   "width": 1440,
+   "height": 900,
+   "run_id": "20261130-124654",
+   "masked_texts": 0,
+   "shot_index": 1,
+   "captured_at": "2026-11-30T03:50:15+00:00",
+   "sha256": "8cac1d54b320008d0be47b75ec05a512cf1fca01be70894eecfdcb774d58752b",
+   "bytes": 122576
+  },
+  "B/S5-p2_desktop.png": {
+   "file": "B/S5-p2_desktop.png",
+   "app": "B",
+   "unit": "S5",
+   "shot": "",
+   "page": 2,
+   "viewport": "desktop",
+   "width": 1440,
+   "height": 900,
+   "run_id": "20261130-124654",
+   "masked_texts": 0,
+   "shot_index": 1,
+   "captured_at": "2026-11-30T03:50:15+00:00",
+   "sha256": "ba9aa994269a7c1e13339e8ee8f5da128b33146f523847a448e17478f712fc15",
+   "bytes": 105015
+  },
+  "B/S5_mobile.png": {
+   "file": "B/S5_mobile.png",
+   "app": "B",
+   "unit": "S5",
+   "shot": "",
+   "page": 1,
+   "viewport": "mobile",
+   "width": 390,
+   "height": 844,
+   "run_id": "20261130-124654",
+   "masked_texts": 0,
+   "shot_index": 1,
+   "captured_at": "2026-11-30T03:50:15+00:00",
+   "sha256": "0ca568a12cdcff48bc291e5e2a5061cd1d46422a795744639e7852a742569b71",
+   "bytes": 59631
+  },
+  "B/S5-p2_mobile.png": {
+   "file": "B/S5-p2_mobile.png",
+   "app": "B",
+   "unit": "S5",
+   "shot": "",
+   "page": 2,
+   "viewport": "mobile",
+   "width": 390,
+   "height": 844,
+   "run_id": "20261130-124654",
+   "masked_texts": 0,
+   "shot_index": 1,
+   "captured_at": "2026-11-30T03:50:15+00:00",
+   "sha256": "ed464a2a877b26d91904e7fed393ada6d48c1cca4e28d8dc6d9fd1b3e351a0da",
+   "bytes": 57676
+  },
+  "B/S3_desktop.png": {
+   "file": "B/S3_desktop.png",
+   "app": "B",
+   "unit": "S3",
+   "shot": "",
+   "page": 1,
+   "viewport": "desktop",
+   "width": 1440,
+   "height": 900,
+   "run_id": "20261130-124654",
+   "masked_texts": 0,
+   "shot_index": 1,
+   "captured_at": "2026-11-30T03:51:04+00:00",
+   "sha256": "89a6bea82bfd3897f8d24e0f789216b60906250d51a432fb0de7ad77e3435973",
+   "bytes": 90873
+  },
+  "B/S3-p2_desktop.png": {
+   "file": "B/S3-p2_desktop.png",
+   "app": "B",
+   "unit": "S3",
+   "shot": "",
+   "page": 2,
+   "viewport": "desktop",
+   "width": 1440,
+   "height": 900,
+   "run_id": "20261130-124654",
+   "masked_texts": 0,
+   "shot_index": 1,
+   "captured_at": "2026-11-30T03:51:04+00:00",
+   "sha256": "d01aaf594ac3900f84ba0a3af798a723714b1cc5e41b66bd2ccbc6550434a31a",
+   "bytes": 87819
+  },
+  "B/S3_mobile.png": {
+   "file": "B/S3_mobile.png",
+   "app": "B",
+   "unit": "S3",
+   "shot": "",
+   "page": 1,
+   "viewport": "mobile",
+   "width": 390,
+   "height": 844,
+   "run_id": "20261130-124654",
+   "masked_texts": 0,
+   "shot_index": 1,
+   "captured_at": "2026-11-30T03:51:04+00:00",
+   "sha256": "cf1f90c0b4e4103d2fcd98b1fd7261be20fdf1edf9b35bd9cc2349590394dbb5",
+   "bytes": 42992
+  },
+  "B/S3-p2_mobile.png": {
+   "file": "B/S3-p2_mobile.png",
+   "app": "B",
+   "unit": "S3",
+   "shot": "",
+   "page": 2,
+   "viewport": "mobile",
+   "width": 390,
+   "height": 844,
+   "run_id": "20261130-124654",
+   "masked_texts": 0,
+   "shot_index": 1,
+   "captured_at": "2026-11-30T03:51:04+00:00",
+   "sha256": "325f1b5c1f16b7f5074e61f97e8e0d7e0eb9f0286581e688ca0f90f4deaeb2e1",
+   "bytes": 45776
   }
  }
 }

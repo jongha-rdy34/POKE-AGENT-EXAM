@@ -1,0 +1,9 @@
+A S1: 시작
+A S2: 시작
+A S5: 시작
+A S3: 시작
+A S4.unknown_name: 시작
+  A: LLM 요청 간격 6초 대기
+A S4.empty: 시작
+A S4.rule_mismatch: 시작
+  A: LLM 요청 간격 4초 대기
