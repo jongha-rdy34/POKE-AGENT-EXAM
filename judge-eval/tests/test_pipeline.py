@@ -328,5 +328,28 @@ class LLMFailureDetect(unittest.TestCase):
         self.assertEqual(cap.b_llm_calls("not json"), 0)
 
 
+class ObjectiveInPacket(unittest.TestCase):
+    def test_case_ids_survive_and_app_letters_removed(self):
+        tmp = Path(tempfile.mkdtemp())
+        (tmp / "results.csv").write_text("case_id,app,expected,actual,verdict,note\n"
+                                         "S01,A,189,189,정확,LLM 0회\nD08,A,[1],null,기능없음,A 데미지 모듈 문서에 도구 미지원\n",
+                                         encoding="utf-8")
+        (tmp / "cases.yaml").write_text(json.dumps({"cases": [
+            {"id": "S01", "kind": "speed", "attacker": {"name": "Sneasler", "nature": "Jolly", "sp": {"spe": 32}}},
+            {"id": "D08", "kind": "damage", "attacker": {"name": "Garchomp", "item": "Choice Band"},
+             "defender": {"name": "Snorlax"}, "move": {"name": "Earthquake", "type": "Ground", "power": 100}}]}),
+            encoding="utf-8")
+        text = bp.objective_section("A", tmp / "results.csv", bp.Redactor())
+        self.assertIn("#S01", text)
+        self.assertIn("#D08", text)
+        self.assertIn("Earthquake", text)
+        self.assertIn("| 데미지 모듈 문서에 도구 미지원 |", text)
+        p = tmp / "p.md"
+        p.write_text(text + "\n\n```python\nA = 1\n```\n문장 속 (```) 표시\n", encoding="utf-8")
+        self.assertEqual(bp.leak_scan([p]), [])
+        p.write_text("비고: B 모듈 문서\n", encoding="utf-8")
+        self.assertTrue(bp.leak_scan([p]))
+
+
 if __name__ == "__main__":
     unittest.main()

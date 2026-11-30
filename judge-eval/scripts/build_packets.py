@@ -110,6 +110,21 @@ def latest_results(manifest, app):
     return list(last.values())
 
 
+def case_text(c):
+    """objective/cases.yaml(JSON 형식) 케이스 → 한 줄 설명. 두 앱 패킷에 같은 문장이 들어간다."""
+    def side(p):
+        sp = " ".join(f"{k.upper()}{v}" for k, v in (p.get("sp") or {}).items())
+        extra = [x for x in (p.get("nature"), f"SP {sp}" if sp else "", p.get("item") and f"도구 {p['item']}",
+                             p.get("stage") and f"랭크 {p['stage']:+d}", p.get("ability") and f"특성 {p['ability']}") if x]
+        return f"{p.get('name', '?')}({', '.join(extra)})" if extra else p.get("name", "?")
+    if c.get("kind") == "speed":
+        return f"스피드 실수치: {side(c['attacker'])}"
+    if c.get("kind") == "damage":
+        m = c.get("move") or {}
+        return f"데미지 16난수: {side(c['attacker'])} → {m.get('name', '?')}({m.get('type', '')}·{m.get('power', '')}) → {side(c['defender'])}"
+    return c.get("kind", "")
+
+
 def objective_section(app, path, red):
     if not path or not Path(path).exists():
         return "객관 지표: 아직 없음."
@@ -117,11 +132,24 @@ def objective_section(app, path, red):
         rows = [r for r in csv.DictReader(f) if r.get("app") == app]
     if not rows:
         return "객관 지표: 아직 없음."
-    lines = ["스피드·데미지 계산 시험 케이스와 결과(기대값은 공개 공식 또는 독립 계산기 기준).", "",
-             "| 케이스 | 기대값 | 결과 | 판정 | 비고 |", "|---|---|---|---|---|"]
+    cases_p = Path(path).with_name("cases.yaml")
+    cases = {}
+    if cases_p.exists():
+        try:
+            cases = {c["id"]: c for c in json.loads(cases_p.read_text(encoding="utf-8"))["cases"]}
+        except (ValueError, KeyError):
+            import yaml
+            cases = {c["id"]: c for c in yaml.safe_load(cases_p.read_text(encoding="utf-8"))["cases"]}
+    lines = ["스피드·데미지 계산 시험 케이스와 결과. 기대값은 앱과 독립된 계산기(공개 공식) 기준이고, 앱의 계산 함수를 직접 호출해 비교했다. "
+             "'기능없음'은 해당 계산 기능이 없어 비교하지 않은 경우다(점수 계산에서 제외).", "",
+             "| 케이스 | 내용 | 기대값 | 결과 | 판정 | 비고 |", "|---|---|---|---|---|---|"]
     for r in rows:
-        cells = [r.get(k, "") or "" for k in ("case_id", "expected", "actual", "verdict", "note")]
-        lines.append("| " + " | ".join(c.replace("|", "/").replace("\n", " ") for c in cells) + " |")
+        # 비고에 내부 앱 글자(A·B)가 있으면 지운다(예: "B 데미지 모듈 문서에 …"). X/Y와 섞이면 정체가 드러난다
+        note = re.sub(r"(?<![A-Za-z0-9_])[AB](?![A-Za-z0-9_])\s*(?:의\s*)?", "", r.get("note", "") or "")
+        # 케이스 ID(S01·D08)는 익명화의 결정 번호 규칙(decision_ids)에 걸려 지워지므로 #을 붙인다
+        cells = ["#" + r.get("case_id", ""), case_text(cases[r["case_id"]]) if r.get("case_id") in cases else "",
+                 r.get("expected", ""), r.get("actual", ""), r.get("verdict", ""), note]
+        lines.append("| " + " | ".join(str(c).replace("|", "/").replace("\n", " ") for c in cells) + " |")
     return red(app, "객관 지표", "\n".join(lines))
 
 
@@ -188,6 +216,17 @@ def leak_scan(paths):
             for m in LEAK_RX.finditer(p.read_text(encoding="utf-8")):
                 found.append((str(p), m.group(0)))
             if p.suffix == ".md":
+                # 코드 블록 밖에 단독 A·B(내부 앱 글자)가 남았는지. 코드 안의 변수는 보지 않는다
+                prose_lines, in_code = [], False
+                for line in p.read_text(encoding="utf-8").splitlines():
+                    if line.lstrip().startswith("```"):   # 줄 머리의 ```만 블록 경계(문장 속 "(```)"는 아님)
+                        in_code = not in_code
+                        continue
+                    if not in_code:
+                        prose_lines.append(re.sub(r"`[^`\n]*`", "", line))
+                prose = "\n".join(prose_lines)
+                for m in re.finditer(r"(?<![A-Za-z0-9_\[/])[AB](?![A-Za-z0-9_\]])", prose):
+                    found.append((str(p), f"단독 앱 글자 '{m.group(0)}': …{prose[max(0, m.start() - 15):m.end() + 15]}…"))
                 _, hits = redact(p.read_text(encoding="utf-8"))
                 found += [(str(p), f"{r}:{t}") for r, t in hits if r not in ("decision_ids",)]
     return found
