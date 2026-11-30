@@ -1,6 +1,6 @@
 # 익명화 기록 (판정 입력 아님)
 
-만든 시각 2026-11-30T08:15:19+00:00. 앱 글자 A/B로 적는다. X/Y 배정은 `mapping.secret.json`.
+만든 시각 2026-11-30T08:48:12+00:00. 앱 글자 A/B로 적는다. X/Y 배정은 `mapping.secret.json`.
 
 ## 규칙 (`scripts/anonymize.py`)
 | 규칙 | 패턴 | 바꾼 값 | 이유 |
@@ -23,7 +23,7 @@
 
 ## 화면에서 가린 글자 수(데스크톱 첫 장면 기준 합계)
 - A: 5곳
-- B: 2곳
+- B: 3곳
 
 ## 코드 발췌에서 지운 항목 (`packets/_internal/excerpt_report.json`)
 

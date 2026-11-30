@@ -81,6 +81,10 @@ def scenario_lines(app, unit, scen, results, red):
     sent = res and (res[-1].get("notes") or {}).get("message")
     if sent:   # 화면에 실제로 보낸 문장(capture.py가 시나리오 문장을 화면 형식으로 옮긴 경우)
         lines.append(f"- 실제 보낸 문장: \"{sent}\"")
+    ps = res and (res[-1].get("notes") or {}).get("picker_search_after_result")
+    if isinstance(ps, dict) and ps.get("closed_by"):   # 캡처 전 화면 조작을 숨기지 않고 적는다
+        lines.append(f"- 캡처 전 조작: 결과가 나온 뒤에도 입력 검색 목록이 열려 결과를 가려서 {ps['closed_by']}으로 닫았다"
+                     f"(먼저 시도해 닫히지 않은 것: {', '.join(t['action'] for t in ps['tried'] if not t['closed']) or '없음'})")
     if res and res[-1]["status"] != "ok":
         lines.append(f"- 실행 기록: 이 단계는 끝까지 진행되지 않았다({res[-1]['status']}: {res[-1].get('error', '')})")
     # "S2 대화에 이어"의 S2는 결정 번호 규칙(decision_ids)에 걸려 지워진다. 시나리오 번호는 "S2의"로 붙여 살린다
