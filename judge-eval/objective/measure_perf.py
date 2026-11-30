@@ -22,6 +22,28 @@ def external_env():
         result[f'VENV_{app}'] = f'C:/Users/82109/AppData/Local/POKE-AGENT-EXAM/venvs/{app}'
     return result
 serve.load_env = external_env
+# 다른 워커의 기본 포트 서버와 충돌하지 않도록 이 측정만 별도 포트를 쓴다.
+serve.PORT_A, serve.PORT_B = 18101, 18102
+
+def recover_reports():
+    """CLI 종료가 지연돼도 완성된 보고서의 점수는 별도로 보존한다."""
+    path = HERE / 'perf.csv'
+    if not path.exists():
+        return
+    rows = list(csv.DictReader(path.open(encoding='utf-8')))
+    for app in ('A', 'B'):
+        raw = HERE / f'lighthouse_{app}.json'
+        if not raw.exists():
+            continue
+        report = json.loads(raw.read_text(encoding='utf-8'))
+        if report.get('runtimeError') or report.get('lighthouseVersion') != '12.8.2':
+            continue
+        for k, v in report.get('categories', {}).items():
+            if not any(r['app']==app and r['metric']=='lighthouse_'+k for r in rows):
+                rows.append(dict(app=app, trial=1, metric='lighthouse_'+k, value='' if v['score'] is None else v['score']*100, note='Lighthouse 12.8.2; 기본 mobile simulated throttling; 완성된 보고서 회수; CLI 종료 지연은 별도 행 참고'))
+        raw.unlink()
+    with path.open('w', encoding='utf-8', newline='') as f:
+        w=csv.DictWriter(f, fieldnames=['app','trial','metric','value','note']);w.writeheader();w.writerows(rows)
 
 def main():
     from playwright.sync_api import sync_playwright
@@ -65,4 +87,11 @@ def main():
                 w=csv.DictWriter(f,fieldnames=['app','trial','metric','value','note']);w.writeheader();w.writerows(rows)
         browser.close()
     print('첫 화면 측정 완료 (LLM 0회)')
-if __name__=='__main__': main()
+if __name__=='__main__':
+    try:
+        main()
+        recover_reports()
+    except Exception as e:
+        # Playwright의 원문 예외에는 인증 URL이 들어갈 수 있다.
+        print(f'측정 실패: {type(e).__name__}; 비밀 정보 보호를 위해 원문 생략', file=sys.stderr)
+        sys.exit(1)

@@ -1,0 +1,22 @@
+app,trial,metric,value,note
+A,1,navigation_load_ms,3122.2999999970198,HTTP 200; 새 브라우저 context; 서버 준비 후; 1440x900; 158.0.4370.45
+A,1,first_contentful_paint_ms,2032,Performance Paint Timing; 첫 화면; LLM 호출 없음
+A,2,navigation_load_ms,1681.3000000044703,HTTP 200; 새 브라우저 context; 서버 준비 후; 1440x900; 158.0.4370.45
+A,2,first_contentful_paint_ms,344,Performance Paint Timing; 첫 화면; LLM 호출 없음
+A,3,navigation_load_ms,2357.10000000149,HTTP 200; 새 브라우저 context; 서버 준비 후; 1440x900; 158.0.4370.45
+A,3,first_contentful_paint_ms,1952,Performance Paint Timing; 첫 화면; LLM 호출 없음
+A,1,lighthouse,,150초 시간 제한 초과
+B,1,navigation_load_ms,2863.5,HTTP 200; 새 브라우저 context; 서버 준비 후; 1440x900; 158.0.4370.45
+B,1,first_contentful_paint_ms,2832,Performance Paint Timing; 첫 화면; LLM 호출 없음
+B,2,navigation_load_ms,266,HTTP 200; 새 브라우저 context; 서버 준비 후; 1440x900; 158.0.4370.45
+B,2,first_contentful_paint_ms,268,Performance Paint Timing; 첫 화면; LLM 호출 없음
+B,3,navigation_load_ms,219.09999999403954,HTTP 200; 새 브라우저 context; 서버 준비 후; 1440x900; 158.0.4370.45
+B,3,first_contentful_paint_ms,212,Performance Paint Timing; 첫 화면; LLM 호출 없음
+B,1,lighthouse_performance,99.0,Lighthouse 12.8.2; 기본 mobile simulated throttling; 서버 준비 후; 1회
+B,1,lighthouse_accessibility,96.0,Lighthouse 12.8.2; 기본 mobile simulated throttling; 서버 준비 후; 1회
+B,1,lighthouse_best-practices,96.0,Lighthouse 12.8.2; 기본 mobile simulated throttling; 서버 준비 후; 1회
+B,1,lighthouse_seo,90.0,Lighthouse 12.8.2; 기본 mobile simulated throttling; 서버 준비 후; 1회
+A,1,lighthouse_performance,76.0,Lighthouse 12.8.2; 기본 mobile simulated throttling; 완성된 보고서 회수; CLI 종료 지연은 별도 행 참고
+A,1,lighthouse_accessibility,100,Lighthouse 12.8.2; 기본 mobile simulated throttling; 완성된 보고서 회수; CLI 종료 지연은 별도 행 참고
+A,1,lighthouse_best-practices,96.0,Lighthouse 12.8.2; 기본 mobile simulated throttling; 완성된 보고서 회수; CLI 종료 지연은 별도 행 참고
+A,1,lighthouse_seo,90.0,Lighthouse 12.8.2; 기본 mobile simulated throttling; 완성된 보고서 회수; CLI 종료 지연은 별도 행 참고
