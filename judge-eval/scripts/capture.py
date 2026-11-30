@@ -433,6 +433,32 @@ def b_answer_mega_none(r):
     return True
 
 
+def b_close_picker_search(r):
+    """결과가 나온 뒤에도 '직접 선택' 검색 목록이 열려 있으면(빈 칸이 남은 경우 앱이 열어 둔다) 사용자가 할 법한 동작으로 닫는다.
+    순서: Escape → 목록 밖(대화 영역) 클릭 → '대화로 입력' 전환. 시도마다 닫혔는지 manifest에 남긴다(LLM 호출 없음)."""
+    page = r.page
+    vis = lambda: page.is_visible(".picker-search")  # noqa: E731
+    if not vis():
+        r.note("picker_search_after_result", "닫혀 있음")
+        return
+    tried = []
+    for name, act in (("Escape 키", lambda: page.keyboard.press("Escape")),
+                      ("목록 밖(대화 영역) 클릭", lambda: page.mouse.click(*_messages_point(page))),
+                      ("'대화로 입력' 전환", lambda: page.click('[data-mode="chat"]'))):
+        act()
+        page.wait_for_timeout(300)
+        tried.append({"action": name, "closed": not vis()})
+        if not vis():
+            break
+    r.note("picker_search_after_result", {"open_after_result": True, "tried": tried,
+                                          "closed_by": next((t["action"] for t in tried if t["closed"]), None)})
+
+
+def _messages_point(page):
+    box = page.locator("#messages").bounding_box()
+    return box["x"] + box["width"] - 20, box["y"] + 20
+
+
 def b_send(r, text):
     r.page.fill("#input", text)
     r.before_llm()
@@ -502,6 +528,7 @@ def run_b(r, urls, units, scen):
                 b_wait_reply(page)
                 b_answer_mega_none(r)
                 b_last_status(r)
+                b_close_picker_search(r)   # 빈 칸(6번째)의 검색 목록이 결과를 가리면 닫는다(2026-11-30 사용자 결정)
                 r.shot(focus=last_agent)
 
 
