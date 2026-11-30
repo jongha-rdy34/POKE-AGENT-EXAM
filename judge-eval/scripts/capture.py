@@ -146,11 +146,78 @@ JS_PAGE_STATE = """() => ({
 })"""
 
 
+class LLMStop(RuntimeError):
+    """앱 LLM이 실패(한도 초과 등)해서 더 요청하지 않고 멈춘다."""
+
+
+def llm_failure(app, path, status, body):
+    """앱 응답에서 LLM 실패 신호를 찾는다. 없으면 None.
+    A: 문장 읽기 type=fail, reason=llm_unavailable(키·한도·네트워크 예외를 앱이 이렇게 묶는다), 또는 HTTP 429.
+    B: error.code가 UPSTREAM_ERROR·TIMEOUT·INVALID_KEY(앱이 429도 UPSTREAM_ERROR로 묶는다), 또는 HTTP 5xx·429."""
+    if status == 429 or status >= 500:
+        return f"HTTP {status}"
+    try:
+        d = json.loads(body)
+    except (TypeError, ValueError):
+        return None
+    if not isinstance(d, dict):
+        return None
+    if app == "A" and path.endswith("/extract") and d.get("type") == "fail" and d.get("reason") == "llm_unavailable":
+        return "A 문장 읽기 llm_unavailable"
+    if app == "B":
+        bad = ("UPSTREAM_ERROR", "TIMEOUT", "INVALID_KEY")
+        code = (d.get("error") or {}).get("code")
+        if code in bad:
+            return f"B {code}"
+        # 응답 단계 LLM이 실패하면 B는 템플릿으로 대신 답하고 error를 비운다 → 이벤트에서 찾는다
+        for e in d.get("events") or []:
+            pl = e.get("payload") or {}
+            if e.get("type") == "error" and pl.get("code") in bad:
+                return f"B {pl.get('code')} ({e.get('step')}{', 템플릿 대체' if pl.get('fallback') else ''})"
+    return None
+
+
+def b_llm_calls(body):
+    """B 응답 1건의 LLM 호출 수(앱 기록 기준, SDK 내부 재시도 max_retries=1은 셀 수 없음).
+    analyze 단계 1회 + respond 단계 1회(상태가 ask·error가 아니고 계획 저장이 아닐 때. 실패해 템플릿으로 대체된 것도 1회 시도)."""
+    try:
+        d = json.loads(body)
+    except (TypeError, ValueError):
+        return 0
+    steps = [e.get("step") for e in d.get("events") or [] if e.get("type") == "step_end"]
+    n = 1 if "analyze" in steps or d.get("intent") else 0
+    if "respond" in steps and d.get("status") not in ("ask", "error") and d.get("intent") != "save_plan":
+        n += 1
+    return n
+
+
+def a_llm_calls(since_iso):
+    """A의 문장 읽기 LLM 호출 수: 앱 기록(data/logs/reviews.jsonl, 앱이 쓰는 파일)에서 이번 실행 이후 extract 줄의 llm_calls 합.
+    이 워크트리의 이 파일에는 평가 실행 기록만 있다. 문장 원문은 읽어 오지 않는다."""
+    p = REPO / "POKE_RAG(한턴복기)" / "data" / "logs" / "reviews.jsonl"
+    if not p.exists():
+        return None
+    n = 0
+    for line in p.read_text(encoding="utf-8").splitlines():
+        try:
+            d = json.loads(line)
+        except ValueError:
+            continue
+        try:
+            ts = datetime.fromisoformat(d.get("ts", ""))
+        except (TypeError, ValueError):
+            continue
+        if d.get("kind") == "extract" and ts >= datetime.fromisoformat(since_iso):
+            n += int(d.get("llm_calls") or 0)
+    return n
+
+
 class Runner:
     def __init__(self, app, page, vps, out_dir, run_id, gap, log):
         self.app, self.page, self.vps, self.out, self.run_id, self.gap, self.log = app, page, vps, out_dir, run_id, gap, log
         self.unit, self.files, self.responses, self.req, self.notes = None, [], {}, {}, {}
         self.last_llm = 0.0
+        self.llm_error = None
         self.shots_in_unit = {}
         page.on("request", self._on_request)
         page.on("response", self._on_response)
@@ -177,9 +244,15 @@ class Runner:
             self.responses.setdefault(self.unit, []).append(
                 {"path": path, "status": resp.status, "request": req_body, "body": body,
                  "at": datetime.now(timezone.utc).isoformat(timespec="seconds")})
+            why = llm_failure(self.app, path, resp.status, body)
+            if why and not self.llm_error:
+                self.llm_error = f"{self.unit}: {why}"
 
     def before_llm(self):
-        """앱 LLM 요청 사이 최소 간격(무료 RPM 5). 첫 요청은 기다리지 않는다."""
+        """앱 LLM 요청 사이 최소 간격(무료 RPM 5). 첫 요청은 기다리지 않는다.
+        앞 응답에서 LLM 실패(한도 429 포함)가 보였으면 더 보내지 않고 멈춘다(실패한 재시도도 한도를 먹는다)."""
+        if self.llm_error:
+            raise LLMStop(self.llm_error)
         wait = self.last_llm + self.gap - time.time()
         if self.last_llm and wait > 0:
             self.log(f"  {self.app}: LLM 요청 간격 {wait:.0f}초 대기")
@@ -519,8 +592,13 @@ def main():
     with servers(run_dir, llm=not args.no_llm, apps=tuple(a for a in apps if todo[a])) as urls, sync_playwright() as p:
         browser = p.chromium.launch(headless=not args.headed)
         run["browser"] = {"name": "chromium", "version": browser.version}
+        stop_all = None   # 앱 LLM 실패(한도 등)가 보이면 이후 단위·앱은 실행하지 않는다
         for app in apps:
             if not todo[app]:
+                continue
+            if stop_all:
+                run["results"] += [{"app": app, "unit": u, "status": "not_run", "error": f"앞에서 LLM 실패로 멈춤 ({stop_all})"}
+                                   for u in todo[app]]
                 continue
             out = CAPS / app
             out.mkdir(parents=True, exist_ok=True)
@@ -555,6 +633,13 @@ def main():
                         r.shot("error", focus=None)   # 실패한 순간의 화면(패킷에는 넣지 않음)
                     except Exception:  # noqa: BLE001
                         pass
+                    if r.llm_error:
+                        stop_all = r.llm_error
+                        log(f"{app}: 앱 LLM 실패 감지 → 여기서 멈춤 ({stop_all})")
+                        rest = todo[app][todo[app].index(unit) + 1:]
+                        run["results"] += [{"app": app, "unit": u, "status": "not_run", "error": f"LLM 실패로 멈춤 ({stop_all})"}
+                                           for u in rest]
+                        break
                     # 실패한 단위가 뒤 단위의 전제(S2)면 그 뒤는 이어 갈 수 없다
                     if any(dep == unit for dep in NEEDS[app].values()):
                         for u in todo[app][todo[app].index(unit) + 1:]:
@@ -567,6 +652,15 @@ def main():
                 if done_units and done_units[-1]["status"] == "running":
                     prev = done_units[-1]
                     prev.update(status="ok", sec=round(time.time() - prev.pop("_t"), 1))
+                    if r.llm_error:   # 화면은 끝까지 갔지만 그 사이 LLM이 실패했다 → 결과 화면이 실패 화면일 수 있다
+                        prev.update(status="llm_failed", error=r.llm_error)
+                        stop_all = r.llm_error
+                        log(f"{app} {prev['unit']}: 앱 LLM 실패 감지 → 여기서 멈춤 ({stop_all})")
+                        rest = todo[app][todo[app].index(prev["unit"]) + 1:]
+                        if unit is not None:
+                            run["results"] += [{"app": app, "unit": u, "status": "not_run",
+                                                "error": f"LLM 실패로 멈춤 ({stop_all})"} for u in rest]
+                        break
                 if unit is None:
                     break
                 done_units.append({"app": app, "unit": unit, "status": "running", "_t": t0})
@@ -591,6 +685,14 @@ def main():
                 man["files"][f["file"]] = f
             for unit, resps in r.responses.items():
                 (out / f"{unit}.json").write_text(json.dumps(resps, ensure_ascii=False, indent=1), encoding="utf-8")
+            # 앱 기록 기준 LLM 호출 수(단위별). A는 앱 로그 합계만 알 수 있다
+            per_unit = {u: sum(b_llm_calls(x["body"]) for x in rs if x["path"] == "/api/chat") for u, rs in r.responses.items()}                 if app == "B" else {}
+            run.setdefault("app_llm_calls", {})[app] = {
+                "total": a_llm_calls(run["started"]) if app == "A" else sum(per_unit.values()), "per_unit": per_unit,
+                "screen_requests": dict(r.req), "llm_error": r.llm_error,
+                "basis": "A: 앱 로그 data/logs/reviews.jsonl의 extract llm_calls 합" if app == "A"
+                else "B: 응답 이벤트로 센 analyze+respond 호출 수",
+                "not_counted": "LLM SDK 내부 재시도(두 앱 모두 max_retries=1)는 앱 기록에 남지 않아 세지 못함"}
             run.setdefault("failed_requests", {})[app] = sorted(set(failed_req))
             ctx.close()
         browser.close()

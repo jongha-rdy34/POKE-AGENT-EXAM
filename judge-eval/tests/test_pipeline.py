@@ -303,5 +303,30 @@ class Packets(unittest.TestCase):
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+class LLMFailureDetect(unittest.TestCase):
+    """앱 LLM 실패(무료 한도 429 포함)를 응답에서 찾아 캡처를 멈추는 신호."""
+
+    def test_a_and_b_failure_signals(self):
+        self.assertTrue(cap.llm_failure("A", "/api/feature/review/extract", 200,
+                                        json.dumps({"type": "fail", "reason": "llm_unavailable"})))
+        self.assertIsNone(cap.llm_failure("A", "/api/feature/review/extract", 200,
+                                          json.dumps({"type": "fail", "reason": "not_understood"})))
+        self.assertTrue(cap.llm_failure("B", "/api/chat", 200, json.dumps({"status": "error", "error": {"code": "UPSTREAM_ERROR"}})))
+        # 응답 단계 실패는 템플릿으로 대체되고 error가 비어 있다 → 이벤트로 찾는다
+        fb = {"status": "ok", "error": None, "events": [{"type": "error", "step": "respond",
+                                                        "payload": {"code": "UPSTREAM_ERROR", "fallback": "template"}}]}
+        self.assertIn("템플릿", cap.llm_failure("B", "/api/chat", 200, json.dumps(fb)))
+        self.assertTrue(cap.llm_failure("B", "/api/chat", 429, ""))
+        self.assertIsNone(cap.llm_failure("B", "/api/chat", 200, json.dumps({"status": "ask", "events": []})))
+
+    def test_b_llm_call_count(self):
+        ev = lambda *steps: [{"type": "step_end", "step": s} for s in steps]  # noqa: E731
+        self.assertEqual(cap.b_llm_calls(json.dumps({"status": "ok", "intent": "plan_selection",
+                                                     "events": ev("analyze", "plan", "execute", "respond")})), 2)
+        self.assertEqual(cap.b_llm_calls(json.dumps({"status": "ask", "intent": "plan_selection",
+                                                     "events": ev("analyze", "respond")})), 1)
+        self.assertEqual(cap.b_llm_calls("not json"), 0)
+
+
 if __name__ == "__main__":
     unittest.main()
