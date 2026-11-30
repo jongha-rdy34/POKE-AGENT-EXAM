@@ -168,8 +168,8 @@ pw_rate,ALL,A,accuracy,0.7778,18,판정 모델별 값의 단순 평균(동일 �
 pw_rate,ALL,B,accuracy,0.0,18,판정 모델별 값의 단순 평균(동일 가중)
 pw_rate,ALL,tie,accuracy,0.2222,18,판정 모델별 값의 단순 평균(동일 가중)
 pw_rate,claude,A,purpose_fit,0.0,6,
-pw_rate,claude,B,purpose_fit,0.6667,6,
-pw_rate,claude,tie,purpose_fit,0.3333,6,
+pw_rate,claude,B,purpose_fit,0.8333,6,
+pw_rate,claude,tie,purpose_fit,0.1667,6,
 pw_rate,gemini,A,purpose_fit,0.5,6,
 pw_rate,gemini,B,purpose_fit,0.5,6,
 pw_rate,gemini,tie,purpose_fit,0.0,6,
@@ -183,10 +183,10 @@ pw_rate,gemini:gemini-3.5-flash-lite,A,purpose_fit,1.0,2,
 pw_rate,gemini:gemini-3.5-flash-lite,B,purpose_fit,0.0,2,
 pw_rate,gemini:gemini-3.5-flash-lite,tie,purpose_fit,0.0,2,
 pw_rate,ALL,A,purpose_fit,0.5,18,판정 모델별 값의 단순 평균(동일 가중)
-pw_rate,ALL,B,purpose_fit,0.3889,18,판정 모델별 값의 단순 평균(동일 가중)
-pw_rate,ALL,tie,purpose_fit,0.1111,18,판정 모델별 값의 단순 평균(동일 가중)
-pw_rate,claude,A,usability,0.0,6,
-pw_rate,claude,B,usability,1.0,6,
+pw_rate,ALL,B,purpose_fit,0.4444,18,판정 모델별 값의 단순 평균(동일 가중)
+pw_rate,ALL,tie,purpose_fit,0.0556,18,판정 모델별 값의 단순 평균(동일 가중)
+pw_rate,claude,A,usability,0.1667,6,
+pw_rate,claude,B,usability,0.8333,6,
 pw_rate,claude,tie,usability,0.0,6,
 pw_rate,gemini,A,usability,0.5,6,
 pw_rate,gemini,B,usability,0.5,6,
@@ -200,8 +200,8 @@ pw_rate,gemini:gemini-3.5-flash,tie,usability,0.0,4,
 pw_rate,gemini:gemini-3.5-flash-lite,A,usability,1.0,2,
 pw_rate,gemini:gemini-3.5-flash-lite,B,usability,0.0,2,
 pw_rate,gemini:gemini-3.5-flash-lite,tie,usability,0.0,2,
-pw_rate,ALL,A,usability,0.5,18,판정 모델별 값의 단순 평균(동일 가중)
-pw_rate,ALL,B,usability,0.5,18,판정 모델별 값의 단순 평균(동일 가중)
+pw_rate,ALL,A,usability,0.5556,18,판정 모델별 값의 단순 평균(동일 가중)
+pw_rate,ALL,B,usability,0.4444,18,판정 모델별 값의 단순 평균(동일 가중)
 pw_rate,ALL,tie,usability,0.0,18,판정 모델별 값의 단순 평균(동일 가중)
 pw_rate,claude,A,ui,0.0,6,
 pw_rate,claude,B,ui,1.0,6,
@@ -221,9 +221,9 @@ pw_rate,gemini:gemini-3.5-flash-lite,tie,ui,0.0,2,
 pw_rate,ALL,A,ui,0.4444,18,판정 모델별 값의 단순 평균(동일 가중)
 pw_rate,ALL,B,ui,0.5556,18,판정 모델별 값의 단순 평균(동일 가중)
 pw_rate,ALL,tie,ui,0.0,18,판정 모델별 값의 단순 평균(동일 가중)
-pw_rate,claude,A,code,0.5,6,
+pw_rate,claude,A,code,0.6667,6,
 pw_rate,claude,B,code,0.0,6,
-pw_rate,claude,tie,code,0.5,6,
+pw_rate,claude,tie,code,0.3333,6,
 pw_rate,gemini,A,code,0.5,6,
 pw_rate,gemini,B,code,0.3333,6,
 pw_rate,gemini,tie,code,0.1667,6,
@@ -236,9 +236,9 @@ pw_rate,gemini:gemini-3.5-flash,tie,code,0.25,4,
 pw_rate,gemini:gemini-3.5-flash-lite,A,code,1.0,2,
 pw_rate,gemini:gemini-3.5-flash-lite,B,code,0.0,2,
 pw_rate,gemini:gemini-3.5-flash-lite,tie,code,0.0,2,
-pw_rate,ALL,A,code,0.3333,18,판정 모델별 값의 단순 평균(동일 가중)
+pw_rate,ALL,A,code,0.3889,18,판정 모델별 값의 단순 평균(동일 가중)
 pw_rate,ALL,B,code,0.1667,18,판정 모델별 값의 단순 평균(동일 가중)
-pw_rate,ALL,tie,code,0.5,18,판정 모델별 값의 단순 평균(동일 가중)
+pw_rate,ALL,tie,code,0.4444,18,판정 모델별 값의 단순 평균(동일 가중)
 pw_rate,claude,A,overall,0.0,6,
 pw_rate,claude,B,overall,1.0,6,
 pw_rate,claude,tie,overall,0.0,6,
@@ -269,8 +269,8 @@ position_flip_rate,gemini:gemini-3.5-flash-lite,,accuracy,0.0,1,순서만 바꿨
 first_position_pick_rate,gemini:gemini-3.5-flash-lite,,accuracy,0.5,2,"tie 제외, 먼저 보인 쪽을 고른 비율(0.5면 편향 없음)"
 position_flip_rate,ALL,,accuracy,0.2222,9,판정 모델별 값의 단순 평균(동일 가중)
 first_position_pick_rate,ALL,,accuracy,0.3333,14,판정 모델별 값의 단순 평균(동일 가중)
-position_flip_rate,claude,,purpose_fit,0.6667,3,순서만 바꿨을 때 선택이 달라진 비율
-first_position_pick_rate,claude,,purpose_fit,0.75,4,"tie 제외, 먼저 보인 쪽을 고른 비율(0.5면 편향 없음)"
+position_flip_rate,claude,,purpose_fit,0.3333,3,순서만 바꿨을 때 선택이 달라진 비율
+first_position_pick_rate,claude,,purpose_fit,0.6,5,"tie 제외, 먼저 보인 쪽을 고른 비율(0.5면 편향 없음)"
 position_flip_rate,gemini,,purpose_fit,0.3333,3,순서만 바꿨을 때 선택이 달라진 비율
 first_position_pick_rate,gemini,,purpose_fit,0.6667,6,"tie 제외, 먼저 보인 쪽을 고른 비율(0.5면 편향 없음)"
 position_flip_rate,openai,,purpose_fit,0.0,3,순서만 바꿨을 때 선택이 달라진 비율
@@ -279,10 +279,10 @@ position_flip_rate,gemini:gemini-3.5-flash,,purpose_fit,0.5,2,순서만 바꿨�
 first_position_pick_rate,gemini:gemini-3.5-flash,,purpose_fit,0.75,4,"tie 제외, 먼저 보인 쪽을 고른 비율(0.5면 편향 없음)"
 position_flip_rate,gemini:gemini-3.5-flash-lite,,purpose_fit,0.0,1,순서만 바꿨을 때 선택이 달라진 비율
 first_position_pick_rate,gemini:gemini-3.5-flash-lite,,purpose_fit,0.5,2,"tie 제외, 먼저 보인 쪽을 고른 비율(0.5면 편향 없음)"
-position_flip_rate,ALL,,purpose_fit,0.3333,9,판정 모델별 값의 단순 평균(동일 가중)
-first_position_pick_rate,ALL,,purpose_fit,0.6389,16,판정 모델별 값의 단순 평균(동일 가중)
-position_flip_rate,claude,,usability,0.0,3,순서만 바꿨을 때 선택이 달라진 비율
-first_position_pick_rate,claude,,usability,0.5,6,"tie 제외, 먼저 보인 쪽을 고른 비율(0.5면 편향 없음)"
+position_flip_rate,ALL,,purpose_fit,0.2222,9,판정 모델별 값의 단순 평균(동일 가중)
+first_position_pick_rate,ALL,,purpose_fit,0.5889,17,판정 모델별 값의 단순 평균(동일 가중)
+position_flip_rate,claude,,usability,0.3333,3,순서만 바꿨을 때 선택이 달라진 비율
+first_position_pick_rate,claude,,usability,0.3333,6,"tie 제외, 먼저 보인 쪽을 고른 비율(0.5면 편향 없음)"
 position_flip_rate,gemini,,usability,0.3333,3,순서만 바꿨을 때 선택이 달라진 비율
 first_position_pick_rate,gemini,,usability,0.6667,6,"tie 제외, 먼저 보인 쪽을 고른 비율(0.5면 편향 없음)"
 position_flip_rate,openai,,usability,0.0,3,순서만 바꿨을 때 선택이 달라진 비율
@@ -291,8 +291,8 @@ position_flip_rate,gemini:gemini-3.5-flash,,usability,0.5,2,순서만 바꿨을 
 first_position_pick_rate,gemini:gemini-3.5-flash,,usability,0.75,4,"tie 제외, 먼저 보인 쪽을 고른 비율(0.5면 편향 없음)"
 position_flip_rate,gemini:gemini-3.5-flash-lite,,usability,0.0,1,순서만 바꿨을 때 선택이 달라진 비율
 first_position_pick_rate,gemini:gemini-3.5-flash-lite,,usability,0.5,2,"tie 제외, 먼저 보인 쪽을 고른 비율(0.5면 편향 없음)"
-position_flip_rate,ALL,,usability,0.1111,9,판정 모델별 값의 단순 평균(동일 가중)
-first_position_pick_rate,ALL,,usability,0.5556,18,판정 모델별 값의 단순 평균(동일 가중)
+position_flip_rate,ALL,,usability,0.2222,9,판정 모델별 값의 단순 평균(동일 가중)
+first_position_pick_rate,ALL,,usability,0.5,18,판정 모델별 값의 단순 평균(동일 가중)
 position_flip_rate,claude,,ui,0.0,3,순서만 바꿨을 때 선택이 달라진 비율
 first_position_pick_rate,claude,,ui,0.5,6,"tie 제외, 먼저 보인 쪽을 고른 비율(0.5면 편향 없음)"
 position_flip_rate,gemini,,ui,0.3333,3,순서만 바꿨을 때 선택이 달라진 비율
@@ -305,8 +305,8 @@ position_flip_rate,gemini:gemini-3.5-flash-lite,,ui,0.0,1,순서만 바꿨을 �
 first_position_pick_rate,gemini:gemini-3.5-flash-lite,,ui,0.5,2,"tie 제외, 먼저 보인 쪽을 고른 비율(0.5면 편향 없음)"
 position_flip_rate,ALL,,ui,0.2222,9,판정 모델별 값의 단순 평균(동일 가중)
 first_position_pick_rate,ALL,,ui,0.5,18,판정 모델별 값의 단순 평균(동일 가중)
-position_flip_rate,claude,,code,1.0,3,순서만 바꿨을 때 선택이 달라진 비율
-first_position_pick_rate,claude,,code,0.0,3,"tie 제외, 먼저 보인 쪽을 고른 비율(0.5면 편향 없음)"
+position_flip_rate,claude,,code,0.6667,3,순서만 바꿨을 때 선택이 달라진 비율
+first_position_pick_rate,claude,,code,0.25,4,"tie 제외, 먼저 보인 쪽을 고른 비율(0.5면 편향 없음)"
 position_flip_rate,gemini,,code,0.6667,3,순서만 바꿨을 때 선택이 달라진 비율
 first_position_pick_rate,gemini,,code,0.6,5,"tie 제외, 먼저 보인 쪽을 고른 비율(0.5면 편향 없음)"
 position_flip_rate,openai,,code,0.3333,3,순서만 바꿨을 때 선택이 달라진 비율
@@ -315,8 +315,8 @@ position_flip_rate,gemini:gemini-3.5-flash,,code,1.0,2,순서만 바꿨을 때 �
 first_position_pick_rate,gemini:gemini-3.5-flash,,code,0.6667,3,"tie 제외, 먼저 보인 쪽을 고른 비율(0.5면 편향 없음)"
 position_flip_rate,gemini:gemini-3.5-flash-lite,,code,0.0,1,순서만 바꿨을 때 선택이 달라진 비율
 first_position_pick_rate,gemini:gemini-3.5-flash-lite,,code,0.5,2,"tie 제외, 먼저 보인 쪽을 고른 비율(0.5면 편향 없음)"
-position_flip_rate,ALL,,code,0.6667,9,판정 모델별 값의 단순 평균(동일 가중)
-first_position_pick_rate,ALL,,code,0.2,9,판정 모델별 값의 단순 평균(동일 가중)
+position_flip_rate,ALL,,code,0.5556,9,판정 모델별 값의 단순 평균(동일 가중)
+first_position_pick_rate,ALL,,code,0.2833,10,판정 모델별 값의 단순 평균(동일 가중)
 position_flip_rate,claude,,overall,0.0,3,순서만 바꿨을 때 선택이 달라진 비율
 first_position_pick_rate,claude,,overall,0.5,6,"tie 제외, 먼저 보인 쪽을 고른 비율(0.5면 편향 없음)"
 position_flip_rate,gemini,,overall,0.3333,3,순서만 바꿨을 때 선택이 달라진 비율
@@ -335,10 +335,10 @@ alpha_abs_interval,ALL,,usability,-0.088,6,"unit=(앱,항목,회차), coder=판�
 alpha_abs_interval,ALL,,ui,0.0556,6,"unit=(앱,항목,회차), coder=판정 모델"
 alpha_abs_interval,ALL,,code,-0.4167,6,"unit=(앱,항목,회차), coder=판정 모델"
 alpha_pw_nominal,ALL,,accuracy,-0.2143,6,"unit=(순서,항목,회차), coder=판정 모델"
-alpha_pw_nominal,ALL,,purpose_fit,-0.1632,6,"unit=(순서,항목,회차), coder=판정 모델"
-alpha_pw_nominal,ALL,,usability,-0.2593,6,"unit=(순서,항목,회차), coder=판정 모델"
+alpha_pw_nominal,ALL,,purpose_fit,-0.2416,6,"unit=(순서,항목,회차), coder=판정 모델"
+alpha_pw_nominal,ALL,,usability,-0.275,6,"unit=(순서,항목,회차), coder=판정 모델"
 alpha_pw_nominal,ALL,,ui,-0.275,6,"unit=(순서,항목,회차), coder=판정 모델"
-alpha_pw_nominal,ALL,,code,-0.202,6,"unit=(순서,항목,회차), coder=판정 모델"
+alpha_pw_nominal,ALL,,code,-0.1782,6,"unit=(순서,항목,회차), coder=판정 모델"
 alpha_pw_nominal,ALL,,overall,-0.2593,6,"unit=(순서,항목,회차), coder=판정 모델"
 self_pref_abs_diff,claude,A,accuracy,-1,3/6,Claude 평균 − 다른 판정 모델 평균(동일 가중)
 self_pref_abs_diff,claude,A,purpose_fit,-0.5,3/6,Claude 평균 − 다른 판정 모델 평균(동일 가중)

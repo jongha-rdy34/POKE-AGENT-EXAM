@@ -311,10 +311,11 @@ def report(csv_path, out_path):
           "- 교란변수: 기능 범위, 투입 시간(약 20시간 vs 5시간), 제작 순서(A 먼저), 서비스 목적이 다르다.",
           "- LLM 판정의 선호는 사람의 선호와 다를 수 있다(Phase 7 설문은 선택).",
           "- temperature는 API 판정(Gemini, OpenAI API를 쓴 경우)만 고정했다. Claude 하위 에이전트와 수동 판정(ChatGPT 앱·Codex)은 정할 수 없다.",
-          "- Claude 하위 에이전트와 수동 판정은 각 도구의 시스템 프롬프트가 붙는다. 하위 에이전트가 패킷 밖의 파일을 읽지 않았다고 완전히 보장할 수 없다.",
+          "- Claude 하위 에이전트와 수동 판정은 각 도구의 시스템 프롬프트가 붙는다. 하위 에이전트 세션 기록을 보면 12건 모두 작업 파일과 패킷 이미지만 Read로 열었다(그 밖의 파일 접근 0건). 다만 기록 점검은 사후 확인이고 실행 환경을 격리한 것은 아니다.",
+          "- Claude 쌍비교 5건(pw_XY_r1~r3, pw_YX_r1·r2)은 첫 실행에서 이미지 40장 중 12~24장만 열어 지시를 어겼다. 사용자 승인을 받아 건마다 새 하위 에이전트로 다시 판정했고(40장 모두 열람), 집계에는 새 응답을 썼다. 첫 응답은 `judges/claude_answers/superseded/`에 보관했다. 종합 선택은 5건 모두 바뀌지 않았고, 항목 3개(usability·code·purpose_fit 각 1건)가 바뀌었다.",
           "- 두 앱의 LLM과 Gemini 판정이 같은 계열이다. Gemini 판정 12건은 gemini-3.5-flash-lite 6건(1회차 전체 + 3회차 절대 평가)과 gemini-3.5-flash 6건(2회차 전체 + 3회차 쌍비교)을 섞었다(무료 한도 때문). 두 세부 모델은 절대/쌍비교 비중이 4:2, 2:4로 다르다. 세부 모델별 값은 1절 표에 따로 있다.",
           "- Claude 판정은 두 앱을 만든 모델(Opus 5.5)과 분리하려고 Sonnet(claude-sonnet-5-5) 하위 에이전트로 했다. 같은 Claude 계열이라 계열 편향은 남고, 판정 정교함은 Opus보다 낮을 수 있다.",
-          "- OpenAI 판정은 Codex 세션 수동 실행이다. 모델 이름은 화면 표기이고 temperature·시스템 프롬프트를 통제할 수 없다.",
+          "- OpenAI 판정은 Codex CLI 격리 세션 실행이다. 모델(gpt-6.1-sol, 추론 강도 medium)은 Codex 감사 기록(`judges/raw/openai/`)의 세션 메타데이터로 확인했다. temperature·시스템 프롬프트는 통제할 수 없다.",
           "- 표본이 작다: 판정 모델 3곳 × 3회차 × 4건 = 36건.", ""]
     Path(out_path).write_text("\n".join(L), encoding="utf-8")
 
