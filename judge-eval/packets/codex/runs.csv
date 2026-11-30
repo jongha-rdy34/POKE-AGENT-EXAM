@@ -1,0 +1,13 @@
+run_id,mode,app,order,run,prompt_file,image_count,save_answer_to
+abs_X_r1,absolute,X,,1,abs_X_r1.md,20,judges/raw/openai/abs_X_r1.json
+abs_Y_r1,absolute,Y,,1,abs_Y_r1.md,20,judges/raw/openai/abs_Y_r1.json
+pw_XY_r1,pairwise,,XY,1,pw_XY_r1.md,40,judges/raw/openai/pw_XY_r1.json
+pw_YX_r1,pairwise,,YX,1,pw_YX_r1.md,40,judges/raw/openai/pw_YX_r1.json
+abs_X_r2,absolute,X,,2,abs_X_r2.md,20,judges/raw/openai/abs_X_r2.json
+abs_Y_r2,absolute,Y,,2,abs_Y_r2.md,20,judges/raw/openai/abs_Y_r2.json
+pw_XY_r2,pairwise,,XY,2,pw_XY_r2.md,40,judges/raw/openai/pw_XY_r2.json
+pw_YX_r2,pairwise,,YX,2,pw_YX_r2.md,40,judges/raw/openai/pw_YX_r2.json
+abs_X_r3,absolute,X,,3,abs_X_r3.md,20,judges/raw/openai/abs_X_r3.json
+abs_Y_r3,absolute,Y,,3,abs_Y_r3.md,20,judges/raw/openai/abs_Y_r3.json
+pw_XY_r3,pairwise,,XY,3,pw_XY_r3.md,40,judges/raw/openai/pw_XY_r3.json
+pw_YX_r3,pairwise,,YX,3,pw_YX_r3.md,40,judges/raw/openai/pw_YX_r3.json

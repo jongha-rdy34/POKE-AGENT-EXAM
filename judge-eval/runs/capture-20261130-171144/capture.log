@@ -1,0 +1,5 @@
+B S4.unknown_name: 시작
+B S4.empty: 시작
+B S4.rule_mismatch: 시작
+  B: LLM 요청 간격 25초 대기
+  B: LLM 요청 간격 55초 대기

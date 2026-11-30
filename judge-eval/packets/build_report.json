@@ -1,0 +1,36 @@
+{
+ "built": "2026-11-30T08:15:19+00:00",
+ "inputs": {
+  "meta.json": "4d41804f8c2cbbf40304dce59e3dfbc38e0b2aa639c225788043ad84f847e163",
+  "meta_status": "approved",
+  "excerpt_spec.json": "ae6c71b298a17e66d323fcc8e1d50d9a4b66c97f14c3ba3c81aa2f8aa58cea9a",
+  "excerpt_A.md": "9279664f9e2903da23f0dc48bccd870d4b3700269372835d37b93fece134a749",
+  "excerpt_B.md": "4639dd0903566f37e25e4b6a14d91a087b1d331260ce8410d79682d41aa1e1e0",
+  "manifest.json": "ffe6c70203ebf45ec0361ab042a66a6552d4192d0653079b4a14ed867cff9d14",
+  "capture_runs": [
+   "20261130-123324-nollm",
+   "20261130-124445",
+   "20261130-124654",
+   "20261130-171144"
+  ],
+  "objective": "378a6774a64e2d4d13d045cf3ef496d4d4fbf0abf81749bfc5aa56074ca90b7d"
+ },
+ "packets": {
+  "X": {
+   "label": "X",
+   "images": 20,
+   "chars": 21349,
+   "missing_units": []
+  },
+  "Y": {
+   "label": "Y",
+   "images": 20,
+   "chars": 22822,
+   "missing_units": []
+  }
+ },
+ "codex_runs": 12,
+ "redactions_in_packet_text": 0,
+ "leaks": [],
+ "allow_missing": false
+}
