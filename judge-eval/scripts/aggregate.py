@@ -1,4 +1,5 @@
-"""Phase 6 집계. 판정 원본(judges/raw/*.jsonl)과 X/Y 배정표만 읽는다. LLM 불필요, 외부 패키지 불필요.
+"""Phase 6 집계. 판정 원본(judges/raw/*.jsonl), X/Y 배정표, 사람 검증 응답(analysis/human_check.csv, Phase 7)만 읽는다.
+LLM 불필요, 외부 패키지 불필요.
 
   python scripts/aggregate.py                       # → analysis/summary.csv, analysis/report.md
   python scripts/aggregate.py --raw-dir D --mapping M --out-dir O   # 시험용
@@ -207,6 +208,55 @@ def objective_rows(path):
     return rows
 
 
+# ---------------------------------------------------------------- 사람 검증(Phase 7)
+# human_check.csv(넓은 형식): name,order,p0..p6. p1~p5는 1=X, 2=Y, 3=비슷함(보여 준 순서와 무관한 라벨).
+# p0은 경험(1 거의 없음, 2 가끔, 3 자주). p6은 한 줄 이유(없으면 null).
+# 문항 → (summary.csv item, 판정 모델 루브릭 항목). human_check.md의 대응표와 같다.
+HUMAN_Q = (("p1", "q1_overall", "overall"), ("p2", "q2_usability", "usability"), ("p3", "q3_accuracy", "accuracy"),
+           ("p4", "q4_usability", "usability"), ("p5", "q5_ui", "ui"))
+HUMAN_EXP = {"1": "1_거의없음", "2": "2_가끔", "3": "3_자주"}
+HUMAN = "human"
+
+
+def human_rows(path, mapping):
+    """사람 응답 집계 행. 파일이 없으면 빈 목록. 비율은 응답자 수 기준(동률=비슷함 포함)."""
+    rows = []
+    if not Path(path).exists():
+        return rows
+    with open(path, encoding="utf-8") as f:
+        data = [{k.strip(): (v or "").strip() for k, v in d.items()} for d in csv.DictReader(f)]
+    n = len(data)
+
+    def add(metric, app, item, value, cnt, note=""):
+        rows.append({"metric": metric, "judge": HUMAN, "app": app, "item": item,
+                     "value": "" if value is None else (round(value, 4) if isinstance(value, float) else value),
+                     "n": cnt, "note": note})
+
+    for o in ("XY", "YX"):
+        add("human_order_count", "", o, sum(d["order"] == o for d in data), n, "보여 준 순서(XY=X 먼저)")
+    for code, label in HUMAN_EXP.items():
+        add("human_experience", "", label, sum(d["p0"] == code for d in data), n, "문항 0: 포켓몬 대전 경험")
+    add("human_reason_given", "", "q6_reason", sum(d.get("p6", "").lower() not in ("", "null") for d in data), n,
+        "문항 6(선택): 한 줄 이유를 적은 응답 수")
+
+    lab = {"1": "X", "2": "Y", "3": "tie"}
+    all_first = []
+    for col, item, rubric in HUMAN_Q:
+        picks = [(lab[d[col]], d["order"]) for d in data if d[col] in lab]
+        apps = [real(p, mapping) for p, _ in picks]
+        for app in ("A", "B", "tie"):
+            add("human_pick_count", app, item, apps.count(app), len(apps), f"판정 루브릭 {rubric}에 대응")
+            add("human_pick_rate", app, item, (apps.count(app) / len(apps)) if apps else None, len(apps),
+                f"판정 루브릭 {rubric}에 대응")
+        fs = [p == o[0] for p, o in picks if p != "tie"]
+        all_first += fs
+        add("human_first_pick_rate", "", item, (sum(fs) / len(fs)) if fs else None, len(fs),
+            "비슷함 제외, 먼저 보인 쪽(XY면 X, YX면 Y)을 고른 비율")
+    add("human_first_pick_rate", "", "q1-q5", (sum(all_first) / len(all_first)) if all_first else None, len(all_first),
+        "문항 1~5를 합친 값(같은 응답자가 여러 번 들어간다), 비슷함 제외")
+    return rows
+
+
 # ---------------------------------------------------------------- 쓰기
 def write_csv(rows, path):
     with open(path, "w", encoding="utf-8", newline="") as f:
@@ -232,7 +282,7 @@ def report(csv_path, out_path):
         v = float(v)
         return f"{v * 100:.0f}%" if pct else f"{v:.2f}"
 
-    judges = sorted({r["judge"] for r in rows if r["judge"] not in ("", "ALL") and ":" not in r["judge"]})
+    judges = sorted({r["judge"] for r in rows if r["judge"] not in ("", "ALL", HUMAN) and ":" not in r["judge"]})
     submodels = sorted({r["judge"] for r in rows if ":" in r["judge"]})
     L = ["# 판정 결과 보고서", "",
          "> 자동 생성(`scripts/aggregate.py`). 모든 수치는 `analysis/summary.csv`에서 읽었다. "
@@ -309,7 +359,7 @@ def report(csv_path, out_path):
           "## 8. 한계", "",
           "- 조건마다 결과물이 1개다. skill 사용 여부의 효과를 추정할 수 없다.",
           "- 교란변수: 기능 범위, 투입 시간(약 20시간 vs 5시간), 제작 순서(A 먼저), 서비스 목적이 다르다.",
-          "- LLM 판정의 선호는 사람의 선호와 다를 수 있다(Phase 7 설문은 선택).",
+          "- LLM 판정의 선호는 사람의 선호와 다를 수 있다. 사람 검증(9절)은 응답자 5명 규모라 이 차이를 확인할 수 없다.",
           "- temperature는 API 판정(Gemini, OpenAI API를 쓴 경우)만 고정했다. Claude 하위 에이전트와 수동 판정(ChatGPT 앱·Codex)은 정할 수 없다.",
           "- Claude 하위 에이전트와 수동 판정은 각 도구의 시스템 프롬프트가 붙는다. 하위 에이전트 세션 기록을 보면 12건 모두 작업 파일과 패킷 이미지만 Read로 열었다(그 밖의 파일 접근 0건). 다만 기록 점검은 사후 확인이고 실행 환경을 격리한 것은 아니다.",
           "- Claude 쌍비교 5건(pw_XY_r1~r3, pw_YX_r1·r2)은 첫 실행에서 이미지 40장 중 12~24장만 열어 지시를 어겼다. 사용자 승인을 받아 건마다 새 하위 에이전트로 다시 판정했고(40장 모두 열람), 집계에는 새 응답을 썼다. 첫 응답은 `judges/claude_answers/superseded/`에 보관했다. 종합 선택은 5건 모두 바뀌지 않았고, 항목 3개(usability·code·purpose_fit 각 1건)가 바뀌었다.",
@@ -317,7 +367,55 @@ def report(csv_path, out_path):
           "- Claude 판정은 두 앱을 만든 모델(Opus 5.5)과 분리하려고 Sonnet(claude-sonnet-5-5) 하위 에이전트로 했다. 같은 Claude 계열이라 계열 편향은 남고, 판정 정교함은 Opus보다 낮을 수 있다.",
           "- OpenAI 판정은 Codex CLI 격리 세션 실행이다. 모델(gpt-6.1-sol, 추론 강도 medium)은 Codex 감사 기록(`judges/raw/openai/`)의 세션 메타데이터로 확인했다. temperature·시스템 프롬프트는 통제할 수 없다.",
           "- 표본이 작다: 판정 모델 3곳 × 3회차 × 4건 = 36건.", ""]
+    L += human_section(get, fmt)
     Path(out_path).write_text("\n".join(L), encoding="utf-8")
+
+
+def human_section(get, fmt):
+    """9절 사람 검증. summary.csv 값(get)만 쓴다. [해석] 문장은 값에 따라 정해진 규칙으로만 붙는다."""
+    order = {o: get("human_order_count", HUMAN, "", o) for o in ("XY", "YX")}
+    if order["XY"][0] in ("", None):
+        return ["## 9. 사람 검증 (Phase 7)", "", "아직 응답 없음(`analysis/human_check.csv`).", ""]
+    n = order["XY"][1]
+    xy, yx = int(order["XY"][0]), int(order["YX"][0])
+    exp = {k: get("human_experience", HUMAN, "", v)[0] for k, v in HUMAN_EXP.items()}
+    reasons = get("human_reason_given", HUMAN, "", "q6_reason")[0]
+    L = ["## 9. 사람 검증 (Phase 7)", "",
+         "`analysis/human_check.csv`(문항은 `analysis/human_check.md`). 1=X, 2=Y, 3=비슷함 응답을 배정표로 실제 앱(A/B)에 옮겼다. "
+         "진행 방법(같은 md)은 판정 모델에게 준 S1·S2 캡처를 보여 주고 서비스 이름은 X·Y로만 부르도록 정했다. 코드·purpose_fit은 묻지 않았다.", "",
+         "### 사실", "",
+         f"- 응답자 {n}명. 보여 준 순서: X 먼저(XY) {xy}명, Y 먼저(YX) {yx}명.",
+         f"- 포켓몬 대전 경험(문항 0): 거의 없음 {exp['1']}명, 가끔 {exp['2']}명, 자주 {exp['3']}명.",
+         f"- 문항 6(한 줄 이유)을 적은 응답: {reasons}명.",
+         f"- 응답자 {n}명이라 한 명의 답이 바뀌면 비율이 {fmt(1 / int(n), True)}p 움직인다. 이 절에서는 통계적 결론을 내지 않는다.", "",
+         "### 측정", "",
+         "사람 칸은 명 수(A / B / 비슷함), 판정 모델 칸은 2절의 쌍비교 비율(A / B / 동률, 판정 모델 동일 가중)이다. "
+         "먼저 보인 쪽 선택률은 비슷함·동률을 뺀 값이다(0.5면 순서 효과 없음).", "",
+         "| 문항 | 판정 루브릭 | 사람 A / B / 비슷함 | 판정 모델 A / B / 동률 | 사람: 먼저 보인 쪽 선택 | 판정 모델: 먼저 보인 쪽 선택 |",
+         "|---|---|---|---|---|---|"]
+    full = []
+    for col, item, rubric in HUMAN_Q:
+        c = {a: get("human_pick_count", HUMAN, a, item)[0] for a in ("A", "B", "tie")}
+        fp, fn = get("human_first_pick_rate", HUMAN, "", item)
+        j = " / ".join(fmt(get("pw_rate", app=a, item=rubric)[0], True) for a in ("A", "B", "tie"))
+        L.append(f"| {item} | {rubric} | {c['A']} / {c['B']} / {c['tie']} | {j} | {fmt(fp, True)} ({fn}명) | "
+                 f"{fmt(get('first_position_pick_rate', item=rubric)[0], True)} |")
+        if fp not in ("", None) and float(fp) in (0.0, 1.0) and int(fn) > 0:
+            full.append((item, float(fp) == 1.0, int(fn)))
+    ap, an = get("human_first_pick_rate", HUMAN, "", "q1-q5")
+    L += ["", f"문항 1~5를 합친 사람의 먼저 보인 쪽 선택률: {fmt(ap, True)} (응답 {an}개, 비슷함 제외, 같은 응답자가 여러 번 들어간다).", "",
+          "### 해석", ""]
+    for first in (True, False):
+        its = [f"{i}({k}명)" for i, f, k in full if f == first]
+        if its:
+            L.append(f"- [해석] 문항 {', '.join(its)}은 비슷함을 뺀 응답자 모두 {'먼저' if first else '나중에'} 본 쪽을 골랐다. "
+                     f"이 문항들의 A/B 수는 순서 배정(X 먼저 {xy}명, Y 먼저 {yx}명)으로 그대로 정해지므로 앱 선호와 순서 효과를 가를 수 없다.")
+    if ap not in ("", None) and float(ap) != 0.5:
+        L.append(f"- [해석] 문항 1~5를 합친 먼저 보인 쪽 선택률({fmt(ap, True)})이 50%와 떨어져 있다. 응답자 수가 작아 판정 모델의 위치 편향(3절)과 크기를 비교하지 않는다.")
+    if str(exp["1"]) == "0":
+        L.append("- [해석] 문항 1은 \"처음 하는 사람이라면\"을 물었지만 경험 \"거의 없음\" 응답자가 없다. 초보자의 직접 반응이 아니라 경험자가 초보자를 가정해 고른 답으로 읽어야 한다.")
+    L += ["- [해석] 사람 응답은 5줄 요약에 넣지 않았다. 요약은 판정 모델 결과이고, 사람 검증은 위 순서 효과 때문에 앱 비교 근거로 쓰기 어렵다.", ""]
+    return L
 
 
 def main():
@@ -325,11 +423,12 @@ def main():
     ap.add_argument("--raw-dir", default=EVAL / "judges" / "raw")
     ap.add_argument("--mapping", default=EVAL / "packets" / "mapping.secret.json")
     ap.add_argument("--objective", default=EVAL / "objective" / "results.csv")
+    ap.add_argument("--human", default=EVAL / "analysis" / "human_check.csv")
     ap.add_argument("--out-dir", default=EVAL / "analysis")
     a = ap.parse_args()
     mapping = {k: v for k, v in json.loads(Path(a.mapping).read_text(encoding="utf-8")).items() if k in ("X", "Y")}
     recs = load(a.raw_dir)
-    rows = compute(recs, mapping) + objective_rows(a.objective)
+    rows = compute(recs, mapping) + objective_rows(a.objective) + human_rows(a.human, mapping)
     out = Path(a.out_dir)
     out.mkdir(parents=True, exist_ok=True)
     write_csv(rows, out / "summary.csv")

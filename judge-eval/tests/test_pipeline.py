@@ -103,6 +103,46 @@ class Aggregate(unittest.TestCase):
         self.assertEqual(sum(1 for line in summary.splitlines() if line[:2] in ("1.", "2.", "3.", "4.", "5.")), 5)
         self.assertIn("A 20.00, B 10.00", summary)
 
+    def test_human_check_mapping_and_order_effect(self):
+        # X=B, Y=A. h1(XY) 늘 X, h2(YX) 늘 Y → 모두 먼저 본 쪽. h3(XY) 문항 1만 비슷함, 나머지 Y(나중).
+        tmp = Path(tempfile.mkdtemp())
+        f = tmp / "human_check.csv"
+        f.write_text("name,order,p0,p1,p2,p3,p4,p5,p6\n"
+                     "h1,XY,1,1,1,1,1,1,null\n"
+                     " h2 , YX ,3,2,2,2,2,2,좋아서\n"
+                     "h3,XY,2,3,2,2,2,2,\n", encoding="utf-8")
+        rows = ag.human_rows(f, {"X": "B", "Y": "A"})
+        s = {(r["metric"], r["item"], r["app"]): r for r in rows}
+        self.assertEqual((s[("human_pick_count", "q1_overall", "B")]["value"], s[("human_pick_count", "q1_overall", "A")]["value"],
+                          s[("human_pick_count", "q1_overall", "tie")]["value"]), (1, 1, 1))
+        self.assertEqual(s[("human_pick_count", "q2_usability", "A")]["value"], 2)  # h2·h3이 Y=A
+        self.assertEqual(s[("human_first_pick_rate", "q1_overall", "")]["value"], 1.0)  # 비슷함 제외 2명 모두 먼저
+        self.assertEqual(s[("human_first_pick_rate", "q2_usability", "")]["n"], 3)
+        self.assertAlmostEqual(s[("human_first_pick_rate", "q2_usability", "")]["value"], 2 / 3, places=3)
+        self.assertEqual([s[("human_experience", k, "")]["value"] for k in ("1_거의없음", "2_가끔", "3_자주")], [1, 1, 1])
+        self.assertEqual(s[("human_reason_given", "q6_reason", "")]["value"], 1)
+        self.assertEqual(ag.human_rows(tmp / "none.csv", {}), [])
+
+    def test_human_section_in_report_comes_from_csv(self):
+        tmp = Path(tempfile.mkdtemp())
+        f = tmp / "human_check.csv"
+        f.write_text("name,order,p0,p1,p2,p3,p4,p5,p6\nh1,XY,2,1,1,1,1,1,null\nh2,YX,2,2,2,2,2,2,null\n", encoding="utf-8")
+        recs = [pw_rec("g", "XY", 1, "X"), pw_rec("g", "YX", 1, "X")]
+        tmp2 = Path(tempfile.mkdtemp())
+        (tmp2 / "g.jsonl").write_text("".join(json.dumps(r) + "\n" for r in recs), encoding="utf-8")
+        rows = ag.compute(ag.load(tmp2), {"X": "B", "Y": "A"}) + ag.human_rows(f, {"X": "B", "Y": "A"})
+        ag.write_csv(rows, tmp / "summary.csv")
+        ag.report(tmp / "summary.csv", tmp / "report.md")
+        rep = (tmp / "report.md").read_text(encoding="utf-8")
+        sec = rep.split("## 9. 사람 검증")[1]
+        self.assertIn("| q1_overall | overall | 1 / 1 / 0 | 0% / 100% / 0% | 100% (2명) | 50% |", sec)
+        self.assertIn("가끔 2명", sec)
+        # 판정 모델 표(1절)에 human이 판정 모델로 끼지 않는다
+        self.assertNotIn("| human |", rep.split("## 2.")[0])
+        # 5줄 요약은 그대로 5줄
+        summary = rep.split("## 요약 (5줄)")[1].split("## 1.")[0]
+        self.assertEqual(sum(1 for line in summary.splitlines() if line[:2] in ("1.", "2.", "3.", "4.", "5.")), 5)
+
     def test_import_manual_format(self):
         # import_manual.py가 만드는 형식(judge 키 없음, 파일 이름이 판정 모델)
         rec = {"source": "chatgpt_app", "run_id": "abs_X_r2", "mode": "absolute", "status": "ok",

@@ -1,0 +1,6 @@
+name,order,p0,p1,p2,p3,p4,p5,p6
+R1,XY,2,1,1,2,1,1,null
+R2,YX,2,2,3,3,2,2,null
+R3,XY,2,1,2,2,1,1,null
+R4,YX,3,2,2,1,2,2,null
+R5,XY,2,1,1,2,1,1,null

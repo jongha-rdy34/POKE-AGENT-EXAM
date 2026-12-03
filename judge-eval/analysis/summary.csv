@@ -355,3 +355,45 @@ objective_count,,A,기능없음,2,18,objective/results.csv
 objective_count,,A,정확,16,18,objective/results.csv
 objective_count,,B,기능없음,5,18,objective/results.csv
 objective_count,,B,정확,13,18,objective/results.csv
+human_order_count,human,,XY,3,5,보여 준 순서(XY=X 먼저)
+human_order_count,human,,YX,2,5,보여 준 순서(XY=X 먼저)
+human_experience,human,,1_거의없음,0,5,문항 0: 포켓몬 대전 경험
+human_experience,human,,2_가끔,4,5,문항 0: 포켓몬 대전 경험
+human_experience,human,,3_자주,1,5,문항 0: 포켓몬 대전 경험
+human_reason_given,human,,q6_reason,0,5,문항 6(선택): 한 줄 이유를 적은 응답 수
+human_pick_count,human,A,q1_overall,2,5,판정 루브릭 overall에 대응
+human_pick_rate,human,A,q1_overall,0.4,5,판정 루브릭 overall에 대응
+human_pick_count,human,B,q1_overall,3,5,판정 루브릭 overall에 대응
+human_pick_rate,human,B,q1_overall,0.6,5,판정 루브릭 overall에 대응
+human_pick_count,human,tie,q1_overall,0,5,판정 루브릭 overall에 대응
+human_pick_rate,human,tie,q1_overall,0.0,5,판정 루브릭 overall에 대응
+human_first_pick_rate,human,,q1_overall,1.0,5,"비슷함 제외, 먼저 보인 쪽(XY면 X, YX면 Y)을 고른 비율"
+human_pick_count,human,A,q2_usability,2,5,판정 루브릭 usability에 대응
+human_pick_rate,human,A,q2_usability,0.4,5,판정 루브릭 usability에 대응
+human_pick_count,human,B,q2_usability,2,5,판정 루브릭 usability에 대응
+human_pick_rate,human,B,q2_usability,0.4,5,판정 루브릭 usability에 대응
+human_pick_count,human,tie,q2_usability,1,5,판정 루브릭 usability에 대응
+human_pick_rate,human,tie,q2_usability,0.2,5,판정 루브릭 usability에 대응
+human_first_pick_rate,human,,q2_usability,0.75,4,"비슷함 제외, 먼저 보인 쪽(XY면 X, YX면 Y)을 고른 비율"
+human_pick_count,human,A,q3_accuracy,3,5,판정 루브릭 accuracy에 대응
+human_pick_rate,human,A,q3_accuracy,0.6,5,판정 루브릭 accuracy에 대응
+human_pick_count,human,B,q3_accuracy,1,5,판정 루브릭 accuracy에 대응
+human_pick_rate,human,B,q3_accuracy,0.2,5,판정 루브릭 accuracy에 대응
+human_pick_count,human,tie,q3_accuracy,1,5,판정 루브릭 accuracy에 대응
+human_pick_rate,human,tie,q3_accuracy,0.2,5,판정 루브릭 accuracy에 대응
+human_first_pick_rate,human,,q3_accuracy,0.0,4,"비슷함 제외, 먼저 보인 쪽(XY면 X, YX면 Y)을 고른 비율"
+human_pick_count,human,A,q4_usability,2,5,판정 루브릭 usability에 대응
+human_pick_rate,human,A,q4_usability,0.4,5,판정 루브릭 usability에 대응
+human_pick_count,human,B,q4_usability,3,5,판정 루브릭 usability에 대응
+human_pick_rate,human,B,q4_usability,0.6,5,판정 루브릭 usability에 대응
+human_pick_count,human,tie,q4_usability,0,5,판정 루브릭 usability에 대응
+human_pick_rate,human,tie,q4_usability,0.0,5,판정 루브릭 usability에 대응
+human_first_pick_rate,human,,q4_usability,1.0,5,"비슷함 제외, 먼저 보인 쪽(XY면 X, YX면 Y)을 고른 비율"
+human_pick_count,human,A,q5_ui,2,5,판정 루브릭 ui에 대응
+human_pick_rate,human,A,q5_ui,0.4,5,판정 루브릭 ui에 대응
+human_pick_count,human,B,q5_ui,3,5,판정 루브릭 ui에 대응
+human_pick_rate,human,B,q5_ui,0.6,5,판정 루브릭 ui에 대응
+human_pick_count,human,tie,q5_ui,0,5,판정 루브릭 ui에 대응
+human_pick_rate,human,tie,q5_ui,0.0,5,판정 루브릭 ui에 대응
+human_first_pick_rate,human,,q5_ui,1.0,5,"비슷함 제외, 먼저 보인 쪽(XY면 X, YX면 Y)을 고른 비율"
+human_first_pick_rate,human,,q1-q5,0.7826,23,"문항 1~5를 합친 값(같은 응답자가 여러 번 들어간다), 비슷함 제외"
