@@ -1,0 +1,24 @@
+# 에이전트·도구 설정 (로컬 전용)
+.claude/
+.agents/
+skills-lock.json
+
+# 예전 Orca 프로젝트로 등록했던 안쪽 폴더
+/POKE-AGENT-EXAM/
+
+# 가상환경
+venv/
+.venv/
+env/
+venvs/
+
+# 비밀값
+.env
+.env.*
+!.env.example
+
+# 파이썬·노드 부산물
+__pycache__/
+*.pyc
+.pytest_cache/
+node_modules/
