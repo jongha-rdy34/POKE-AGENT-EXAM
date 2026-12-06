@@ -209,22 +209,29 @@ def objective_rows(path):
 
 
 # ---------------------------------------------------------------- 사람 검증(Phase 7)
-# human_check.csv(넓은 형식): name,order,p0..p6. p1~p5는 1=X, 2=Y, 3=비슷함(보여 준 순서와 무관한 라벨).
+# human_check.csv(넓은 형식): name,order,p0..p6. p1~p5는 1=X, 2=Y, 3=비슷함.
+# order는 보여 준 순서가 아니라 사람 설문의 라벨 배정이다(판정 모델용 mapping.secret.json과 별개):
+#   XY → X=B(Poke-Agent), Y=A(한 턴 복기 코치) / YX → X=A, Y=B. 보여 준 순서는 기록하지 않았다.
 # p0은 경험(1 거의 없음, 2 가끔, 3 자주). p6은 한 줄 이유(없으면 null).
 # 문항 → (summary.csv item, 판정 모델 루브릭 항목). human_check.md의 대응표와 같다.
 HUMAN_Q = (("p1", "q1_overall", "overall"), ("p2", "q2_usability", "usability"), ("p3", "q3_accuracy", "accuracy"),
            ("p4", "q4_usability", "usability"), ("p5", "q5_ui", "ui"))
 HUMAN_EXP = {"1": "1_거의없음", "2": "2_가끔", "3": "3_자주"}
+HUMAN_LABELS = {"XY": {"X": "B", "Y": "A"}, "YX": {"X": "A", "Y": "B"}}
 HUMAN = "human"
 
 
-def human_rows(path, mapping):
-    """사람 응답 집계 행. 파일이 없으면 빈 목록. 비율은 응답자 수 기준(동률=비슷함 포함)."""
+def human_rows(path):
+    """사람 응답 집계 행. 파일이 없으면 빈 목록. 비율은 응답자 수 기준(비슷함 포함).
+    라벨은 order 열의 사람 설문 배정(HUMAN_LABELS)으로 앱에 옮긴다."""
     rows = []
     if not Path(path).exists():
         return rows
     with open(path, encoding="utf-8") as f:
         data = [{k.strip(): (v or "").strip() for k, v in d.items()} for d in csv.DictReader(f)]
+    bad = sorted({d["order"] for d in data} - set(HUMAN_LABELS))
+    if bad:
+        raise ValueError(f"human_check.csv order 값은 XY 또는 YX여야 한다: {bad}")
     n = len(data)
 
     def add(metric, app, item, value, cnt, note=""):
@@ -233,27 +240,25 @@ def human_rows(path, mapping):
                      "n": cnt, "note": note})
 
     for o in ("XY", "YX"):
-        add("human_order_count", "", o, sum(d["order"] == o for d in data), n, "보여 준 순서(XY=X 먼저)")
+        m = HUMAN_LABELS[o]
+        add("human_label_assignment_count", "", o, sum(d["order"] == o for d in data), n,
+            f"사람 설문 라벨 배정(X={m['X']}, Y={m['Y']}), 보여 준 순서 아님")
     for code, label in HUMAN_EXP.items():
         add("human_experience", "", label, sum(d["p0"] == code for d in data), n, "문항 0: 포켓몬 대전 경험")
     add("human_reason_given", "", "q6_reason", sum(d.get("p6", "").lower() not in ("", "null") for d in data), n,
         "문항 6(선택): 한 줄 이유를 적은 응답 수")
 
     lab = {"1": "X", "2": "Y", "3": "tie"}
-    all_first = []
     for col, item, rubric in HUMAN_Q:
         picks = [(lab[d[col]], d["order"]) for d in data if d[col] in lab]
-        apps = [real(p, mapping) for p, _ in picks]
+        apps = [p if p == "tie" else HUMAN_LABELS[o][p] for p, o in picks]
         for app in ("A", "B", "tie"):
             add("human_pick_count", app, item, apps.count(app), len(apps), f"판정 루브릭 {rubric}에 대응")
             add("human_pick_rate", app, item, (apps.count(app) / len(apps)) if apps else None, len(apps),
                 f"판정 루브릭 {rubric}에 대응")
-        fs = [p == o[0] for p, o in picks if p != "tie"]
-        all_first += fs
-        add("human_first_pick_rate", "", item, (sum(fs) / len(fs)) if fs else None, len(fs),
-            "비슷함 제외, 먼저 보인 쪽(XY면 X, YX면 Y)을 고른 비율")
-    add("human_first_pick_rate", "", "q1-q5", (sum(all_first) / len(all_first)) if all_first else None, len(all_first),
-        "문항 1~5를 합친 값(같은 응답자가 여러 번 들어간다), 비슷함 제외")
+        xs = [p == "X" for p, _ in picks if p != "tie"]
+        add("human_label_x_pick_rate", "", item, (sum(xs) / len(xs)) if xs else None, len(xs),
+            "참고: 비슷함 제외, 라벨 X를 고른 비율(라벨 이름 쏠림 확인용, 보여 준 순서와 무관)")
     return rows
 
 
@@ -373,48 +378,61 @@ def report(csv_path, out_path):
 
 def human_section(get, fmt):
     """9절 사람 검증. summary.csv 값(get)만 쓴다. [해석] 문장은 값에 따라 정해진 규칙으로만 붙는다."""
-    order = {o: get("human_order_count", HUMAN, "", o) for o in ("XY", "YX")}
-    if order["XY"][0] in ("", None):
+    asg = {o: get("human_label_assignment_count", HUMAN, "", o) for o in ("XY", "YX")}
+    if asg["XY"][0] in ("", None):
         return ["## 9. 사람 검증 (Phase 7)", "", "아직 응답 없음(`analysis/human_check.csv`).", ""]
-    n = order["XY"][1]
-    xy, yx = int(order["XY"][0]), int(order["YX"][0])
+    n = int(asg["XY"][1])
+    xy, yx = int(asg["XY"][0]), int(asg["YX"][0])
     exp = {k: get("human_experience", HUMAN, "", v)[0] for k, v in HUMAN_EXP.items()}
     reasons = get("human_reason_given", HUMAN, "", "q6_reason")[0]
     L = ["## 9. 사람 검증 (Phase 7)", "",
-         "`analysis/human_check.csv`(문항은 `analysis/human_check.md`). 1=X, 2=Y, 3=비슷함 응답을 배정표로 실제 앱(A/B)에 옮겼다. "
-         "진행 방법(같은 md)은 판정 모델에게 준 S1·S2 캡처를 보여 주고 서비스 이름은 X·Y로만 부르도록 정했다. 코드·purpose_fit은 묻지 않았다.", "",
+         "> 정정(2026-12-06): 이전 판은 `order` 열을 보여 준 순서로 읽고 X를 늘 B로 풀어 \"먼저 본 쪽 78%, 순서 효과\"로 해석했다. "
+         "`order`는 사람 설문의 라벨 배정(XY: X=B·Y=A, YX: X=A·Y=B)이므로 다시 집계했고, 보여 준 순서는 기록이 없어 순서 효과 지표를 뺐다.", "",
+         "`analysis/human_check.csv`(문항은 `analysis/human_check.md`). 1=X, 2=Y, 3=비슷함 응답을 응답자별 라벨 배정으로 실제 앱(A/B)에 옮겼다. "
+         "판정 모델용 배정표(`packets/mapping.secret.json`)는 쓰지 않는다. "
+         "보여 준 화면은 판정 모델에게 준 S1·S2 캡처이고, 서비스 이름은 X·Y로만 불렀다. 코드·purpose_fit은 묻지 않았다.", "",
          "### 사실", "",
-         f"- 응답자 {n}명. 보여 준 순서: X 먼저(XY) {xy}명, Y 먼저(YX) {yx}명.",
+         f"- 응답자 {n}명. 라벨 배정: XY(X=B, Y=A) {xy}명, YX(X=A, Y=B) {yx}명. 보여 준 순서는 기록하지 않았다.",
          f"- 포켓몬 대전 경험(문항 0): 거의 없음 {exp['1']}명, 가끔 {exp['2']}명, 자주 {exp['3']}명.",
          f"- 문항 6(한 줄 이유)을 적은 응답: {reasons}명.",
-         f"- 응답자 {n}명이라 한 명의 답이 바뀌면 비율이 {fmt(1 / int(n), True)}p 움직인다. 이 절에서는 통계적 결론을 내지 않는다.", "",
+         f"- 응답자 {n}명이라 한 명의 답이 바뀌면 비율이 {fmt(1 / n, True)}p 움직인다. 이 절에서는 통계적 결론을 내지 않는다.", "",
          "### 측정", "",
          "사람 칸은 명 수(A / B / 비슷함), 판정 모델 칸은 2절의 쌍비교 비율(A / B / 동률, 판정 모델 동일 가중)이다. "
-         "먼저 보인 쪽 선택률은 비슷함·동률을 뺀 값이다(0.5면 순서 효과 없음).", "",
-         "| 문항 | 판정 루브릭 | 사람 A / B / 비슷함 | 판정 모델 A / B / 동률 | 사람: 먼저 보인 쪽 선택 | 판정 모델: 먼저 보인 쪽 선택 |",
-         "|---|---|---|---|---|---|"]
-    full = []
+         "라벨 X 선택률은 참고용(비슷함 제외)이다.", "",
+         "| 문항 | 판정 루브릭 | 사람 A / B / 비슷함 | 판정 모델 A / B / 동률 | 사람: 라벨 X 선택(참고) |",
+         "|---|---|---|---|---|"]
+    allb, alla = [], []
     for col, item, rubric in HUMAN_Q:
         c = {a: get("human_pick_count", HUMAN, a, item)[0] for a in ("A", "B", "tie")}
-        fp, fn = get("human_first_pick_rate", HUMAN, "", item)
+        xp, xn = get("human_label_x_pick_rate", HUMAN, "", item)
         j = " / ".join(fmt(get("pw_rate", app=a, item=rubric)[0], True) for a in ("A", "B", "tie"))
-        L.append(f"| {item} | {rubric} | {c['A']} / {c['B']} / {c['tie']} | {j} | {fmt(fp, True)} ({fn}명) | "
-                 f"{fmt(get('first_position_pick_rate', item=rubric)[0], True)} |")
-        if fp not in ("", None) and float(fp) in (0.0, 1.0) and int(fn) > 0:
-            full.append((item, float(fp) == 1.0, int(fn)))
-    ap, an = get("human_first_pick_rate", HUMAN, "", "q1-q5")
-    L += ["", f"문항 1~5를 합친 사람의 먼저 보인 쪽 선택률: {fmt(ap, True)} (응답 {an}개, 비슷함 제외, 같은 응답자가 여러 번 들어간다).", "",
-          "### 해석", ""]
-    for first in (True, False):
-        its = [f"{i}({k}명)" for i, f, k in full if f == first]
+        L.append(f"| {item} | {rubric} | {c['A']} / {c['B']} / {c['tie']} | {j} | {fmt(xp, True)} ({xn}명) |")
+        if str(c["B"]) == str(n):
+            allb.append(item)
+        if str(c["A"]) == str(n):
+            alla.append(item)
+    L += ["", "### 해석", ""]
+    for its, app in ((allb, "B"), (alla, "A")):
         if its:
-            L.append(f"- [해석] 문항 {', '.join(its)}은 비슷함을 뺀 응답자 모두 {'먼저' if first else '나중에'} 본 쪽을 골랐다. "
-                     f"이 문항들의 A/B 수는 순서 배정(X 먼저 {xy}명, Y 먼저 {yx}명)으로 그대로 정해지므로 앱 선호와 순서 효과를 가를 수 없다.")
-    if ap not in ("", None) and float(ap) != 0.5:
-        L.append(f"- [해석] 문항 1~5를 합친 먼저 보인 쪽 선택률({fmt(ap, True)})이 50%와 떨어져 있다. 응답자 수가 작아 판정 모델의 위치 편향(3절)과 크기를 비교하지 않는다.")
+            L.append(f"- [해석] 문항 {', '.join(its)}에서 응답자 {n}명 모두 {app}를 골랐다. "
+                     f"라벨 배정이 다른 두 묶음(XY {xy}명, YX {yx}명)에서 같은 앱을 골랐으므로, X/Y 라벨 이름 때문에 생긴 결과로 보기는 어렵다.")
+    acc = {a: get("human_pick_count", HUMAN, a, "q3_accuracy")[0] for a in ("A", "B", "tie")}
+    if acc["A"] not in ("", None) and int(acc["A"]) > int(acc["B"]):
+        L.append(f"- [해석] 결과 설명 신뢰(q3_accuracy)만 A가 많다(A {acc['A']}, B {acc['B']}, 비슷함 {acc['tie']}). "
+                 "사람이 종합·사용성·화면에서 고른 앱과 결과 설명을 믿은 앱이 다르다.")
+    ja = get("pw_rate", app="A", item="overall")[0]
+    jb = get("pw_rate", app="B", item="overall")[0]
+    hb = get("human_pick_count", HUMAN, "B", "q1_overall")[0]
+    if ja not in ("", None) and hb not in ("", None):
+        L.append(f"- [해석] 종합(q1)은 사람 B {hb}/{n}명, 판정 모델 A {fmt(ja, True)}·B {fmt(jb, True)}로 다르다. "
+                 "어느 쪽이 맞는지, 차이가 왜 생겼는지는 이 자료로 가를 수 없다.")
+    lim = [f"응답자 {n}명", "보여 준 순서 기록 없음(순서 효과 확인 불가)"]
     if str(exp["1"]) == "0":
-        L.append("- [해석] 문항 1은 \"처음 하는 사람이라면\"을 물었지만 경험 \"거의 없음\" 응답자가 없다. 초보자의 직접 반응이 아니라 경험자가 초보자를 가정해 고른 답으로 읽어야 한다.")
-    L += ["- [해석] 사람 응답은 5줄 요약에 넣지 않았다. 요약은 판정 모델 결과이고, 사람 검증은 위 순서 효과 때문에 앱 비교 근거로 쓰기 어렵다.", ""]
+        lim.append("응답자 모두 대전 경험이 있다(\"거의 없음\" 0명). 문항 1의 \"처음 하는 사람이라면\"은 경험자가 초보자를 가정해 고른 답이다")
+    if str(reasons) == "0":
+        lim.append("문항 6(이유) 응답 없음")
+    L += [f"- [한계] {'; '.join(lim)}. 인과 결론(skill 사용 여부의 효과 등)을 내지 않는다.",
+          "- [해석] 사람 응답은 5줄 요약에 넣지 않았다. 요약은 판정 모델 결과만 적는다.", ""]
     return L
 
 
@@ -428,7 +446,7 @@ def main():
     a = ap.parse_args()
     mapping = {k: v for k, v in json.loads(Path(a.mapping).read_text(encoding="utf-8")).items() if k in ("X", "Y")}
     recs = load(a.raw_dir)
-    rows = compute(recs, mapping) + objective_rows(a.objective) + human_rows(a.human, mapping)
+    rows = compute(recs, mapping) + objective_rows(a.objective) + human_rows(a.human)
     out = Path(a.out_dir)
     out.mkdir(parents=True, exist_ok=True)
     write_csv(rows, out / "summary.csv")

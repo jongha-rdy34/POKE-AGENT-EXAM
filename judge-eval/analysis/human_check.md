@@ -1,12 +1,12 @@
 # 사람 검증 설문 (Phase 7, 선택)
 
-대상 3~5명, 2분 이내. 응답은 진행자가 직접 모아 `analysis/human_check.csv`에 넣는다(넓은 형식, 응답자 한 명이 한 행: `name,order,p0,p1,p2,p3,p4,p5,p6`). `p0`~`p6`은 아래 문항 0~6의 답 번호이고, `p1`~`p5`의 1=X, 2=Y, 3=비슷함은 보여 준 순서와 무관한 라벨이다. `p6`을 비워 두면 `null`로 적는다. 집계는 `python scripts/aggregate.py`(report.md 9절).
+대상 3~5명, 2분 이내. 응답은 진행자가 직접 모아 `analysis/human_check.csv`에 넣는다(넓은 형식, 응답자 한 명이 한 행: `name,order,p0,p1,p2,p3,p4,p5,p6`). `p0`~`p6`은 아래 문항 0~6의 답 번호이고, `p1`~`p5`의 1=X, 2=Y, 3=비슷함은 응답자가 본 라벨이고, 실제 앱은 `order` 열의 라벨 배정으로 정한다(아래). `p6`을 비워 두면 `null`로 적는다. 집계는 `python scripts/aggregate.py`(report.md 9절).
 응답자 이름은 적지 않고 R1, R2 …로만 적는다.
 
 ## 진행 방법
 - 판정 모델에게 준 것과 같은 화면을 보여 준다: `packets/X/images/`, `packets/Y/images/`의 S1(첫 화면)·S2(핵심 기능 결과) 캡처. 데스크톱 1장 + 모바일 1장씩.
 - 서비스 이름은 "X", "Y"로만 부른다. 제작 방법·시간·만든 사람은 말하지 않는다.
-- **응답자마다 보여 주는 순서를 번갈아 바꾼다**(R1은 X 먼저, R2는 Y 먼저 …). 순서는 `human_check.csv`의 `order` 열에 `XY`(X 먼저) 또는 `YX`(Y 먼저)로 적는다.
+- **응답자마다 X·Y 라벨 배정을 번갈아 바꾼다**. `human_check.csv`의 `order` 열은 보여 준 순서가 아니라 이 라벨 배정이다: `XY` = X가 B(Poke-Agent)·Y가 A(한 턴 복기 코치), `YX` = X가 A·Y가 B. 이 배정은 판정 모델용 `packets/mapping.secret.json`과 별개이고, 집계(`aggregate.py`의 `HUMAN_LABELS`)는 배정표 없이 이 규칙만 쓴다. 보여 준 순서는 기록하지 않았다(2026-12-06 정정: 이전 문장은 `order`를 보여 준 순서로 적었다).
 - 응답자의 포켓몬 대전 경험을 먼저 하나 묻는다(초보자 질문이므로).
 
 ## 문항

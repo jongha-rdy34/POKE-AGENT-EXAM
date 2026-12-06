@@ -103,43 +103,60 @@ class Aggregate(unittest.TestCase):
         self.assertEqual(sum(1 for line in summary.splitlines() if line[:2] in ("1.", "2.", "3.", "4.", "5.")), 5)
         self.assertIn("A 20.00, B 10.00", summary)
 
-    def test_human_check_mapping_and_order_effect(self):
-        # X=B, Y=A. h1(XY) 늘 X, h2(YX) 늘 Y → 모두 먼저 본 쪽. h3(XY) 문항 1만 비슷함, 나머지 Y(나중).
+    def test_human_check_label_assignment(self):
+        # order는 라벨 배정: XY → X=B·Y=A, YX → X=A·Y=B. 판정 모델 배정표에 의존하지 않는다.
         tmp = Path(tempfile.mkdtemp())
         f = tmp / "human_check.csv"
         f.write_text("name,order,p0,p1,p2,p3,p4,p5,p6\n"
                      "h1,XY,1,1,1,1,1,1,null\n"
-                     " h2 , YX ,3,2,2,2,2,2,좋아서\n"
+                     " h2 , YX ,3,2,1,2,2,2,좋아서\n"
                      "h3,XY,2,3,2,2,2,2,\n", encoding="utf-8")
-        rows = ag.human_rows(f, {"X": "B", "Y": "A"})
+        rows = ag.human_rows(f)
         s = {(r["metric"], r["item"], r["app"]): r for r in rows}
-        self.assertEqual((s[("human_pick_count", "q1_overall", "B")]["value"], s[("human_pick_count", "q1_overall", "A")]["value"],
-                          s[("human_pick_count", "q1_overall", "tie")]["value"]), (1, 1, 1))
-        self.assertEqual(s[("human_pick_count", "q2_usability", "A")]["value"], 2)  # h2·h3이 Y=A
-        self.assertEqual(s[("human_first_pick_rate", "q1_overall", "")]["value"], 1.0)  # 비슷함 제외 2명 모두 먼저
-        self.assertEqual(s[("human_first_pick_rate", "q2_usability", "")]["n"], 3)
-        self.assertAlmostEqual(s[("human_first_pick_rate", "q2_usability", "")]["value"], 2 / 3, places=3)
+        pc = lambda item: tuple(s[("human_pick_count", item, a)]["value"] for a in ("A", "B", "tie"))
+        self.assertEqual(pc("q1_overall"), (0, 2, 1))   # h1 X(XY)=B, h2 Y(YX)=B, h3 비슷함
+        self.assertEqual(pc("q2_usability"), (2, 1, 0))  # h1 B, h2 X(YX)=A, h3 Y(XY)=A
+        self.assertEqual(s[("human_label_x_pick_rate", "q2_usability", "")]["value"], round(2 / 3, 4))
+        self.assertEqual(s[("human_label_x_pick_rate", "q1_overall", "")]["n"], 2)
+        self.assertEqual([s[("human_label_assignment_count", o, "")]["value"] for o in ("XY", "YX")], [2, 1])
+        self.assertFalse(any(r["metric"] == "human_first_pick_rate" for r in rows))
         self.assertEqual([s[("human_experience", k, "")]["value"] for k in ("1_거의없음", "2_가끔", "3_자주")], [1, 1, 1])
         self.assertEqual(s[("human_reason_given", "q6_reason", "")]["value"], 1)
-        self.assertEqual(ag.human_rows(tmp / "none.csv", {}), [])
+        self.assertEqual(ag.human_rows(tmp / "none.csv"), [])
+        f.write_text("name,order,p0,p1,p2,p3,p4,p5,p6\nh1,X,1,1,1,1,1,1,null\n", encoding="utf-8")
+        with self.assertRaises(ValueError):
+            ag.human_rows(f)
+
+    def test_human_check_real_responses(self):
+        # 실제 응답(analysis/human_check.csv) 검산표: 문항별 (B, A, 비슷함), 경험.
+        rows = ag.human_rows(ag.EVAL / "analysis" / "human_check.csv")
+        s = {(r["metric"], r["item"], r["app"]): r["value"] for r in rows}
+        want = {"q1_overall": (5, 0, 0), "q2_usability": (3, 1, 1), "q3_accuracy": (0, 4, 1),
+                "q4_usability": (5, 0, 0), "q5_ui": (5, 0, 0)}
+        for item, w in want.items():
+            self.assertEqual(tuple(s[("human_pick_count", item, a)] for a in ("B", "A", "tie")), w, item)
+        self.assertEqual([s[("human_experience", k, "")] for k in ("1_거의없음", "2_가끔", "3_자주")], [0, 4, 1])
 
     def test_human_section_in_report_comes_from_csv(self):
         tmp = Path(tempfile.mkdtemp())
         f = tmp / "human_check.csv"
+        # h1(XY) X=B, h2(YX) Y=B → 두 사람 모두 B
         f.write_text("name,order,p0,p1,p2,p3,p4,p5,p6\nh1,XY,2,1,1,1,1,1,null\nh2,YX,2,2,2,2,2,2,null\n", encoding="utf-8")
         recs = [pw_rec("g", "XY", 1, "X"), pw_rec("g", "YX", 1, "X")]
         tmp2 = Path(tempfile.mkdtemp())
         (tmp2 / "g.jsonl").write_text("".join(json.dumps(r) + "\n" for r in recs), encoding="utf-8")
-        rows = ag.compute(ag.load(tmp2), {"X": "B", "Y": "A"}) + ag.human_rows(f, {"X": "B", "Y": "A"})
+        rows = ag.compute(ag.load(tmp2), {"X": "B", "Y": "A"}) + ag.human_rows(f)
         ag.write_csv(rows, tmp / "summary.csv")
         ag.report(tmp / "summary.csv", tmp / "report.md")
         rep = (tmp / "report.md").read_text(encoding="utf-8")
         sec = rep.split("## 9. 사람 검증")[1]
-        self.assertIn("| q1_overall | overall | 1 / 1 / 0 | 0% / 100% / 0% | 100% (2명) | 50% |", sec)
+        self.assertIn("| q1_overall | overall | 0 / 2 / 0 | 0% / 100% / 0% | 50% (2명) |", sec)
         self.assertIn("가끔 2명", sec)
+        self.assertIn("응답자 2명 모두 B", sec)
+        self.assertNotIn("먼저 본 쪽", sec.split("### 사실")[1])
         # 판정 모델 표(1절)에 human이 판정 모델로 끼지 않는다
         self.assertNotIn("| human |", rep.split("## 2.")[0])
-        # 5줄 요약은 그대로 5줄
+        # 5줄 요약은 그대로 5줄, 사람 값은 요약에 없다
         summary = rep.split("## 요약 (5줄)")[1].split("## 1.")[0]
         self.assertEqual(sum(1 for line in summary.splitlines() if line[:2] in ("1.", "2.", "3.", "4.", "5.")), 5)
 
